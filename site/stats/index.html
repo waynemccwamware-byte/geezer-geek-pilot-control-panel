@@ -58,7 +58,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 
 /* v1.3: daily history (readings from the data branch, written by the daily service check) */
-.hist{margin-top:16px;padding-bottom:12px}
+.hist{margin-bottom:16px;padding-bottom:12px}  /* v1.12: chart now first, so space below it */
 .hist-ctrl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 6px}
 .hist-ctrl select{background:var(--bg-deep);color:var(--text-primary);border:1px solid var(--bezel-hi);border-radius:5px;padding:5px 8px;font:13px var(--sans);max-width:100%}
 .seg{display:inline-flex;border:1px solid var(--bezel-hi);border-radius:5px;overflow:hidden}
@@ -251,16 +251,10 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
 </head>
 <body>
 <div class="rig">
-  <div class="callsign-row"><h1>App Open Counts</h1><span class="ver mono">v1.11</span></div>
+  <div class="callsign-row"><h1>App Open Counts</h1><span class="ver mono">v1.12</span></div>
   <p class="purpose-line"><span class="purpose-label">Purpose:</span> How many times each GeezerGeek Pilot app has been opened, and by how many visitors, each list most first. Reading these numbers doesn't add to them.</p>
 
-  <div class="cards">
-    <section class="panel" aria-live="polite"><h2>Opened <span class="tot" id="totOpens"></span></h2><div id="listOpens"></div></section>
-    <section class="panel" aria-live="polite"><h2>Visitors <span class="tot" id="totVisitors" title="Distinct internet addresses across all the apps, counted once however many apps they opened"></span></h2><div id="listVisitors"></div></section>
-  </div>
-  <!-- v1.6 (25-Nov-2026): Spanish use, from the footer's ggp-es / ggp-es-picked counters (footer v1.15) -->
-  <p class="es-line" id="esLine">In Spanish (Español): …</p>
-
+  <!-- v1.12 (Wayne, 28-Nov-2026): Per day chart moved to the top; grey notes stay at the very bottom -->
   <section class="panel hist" aria-labelledby="histH">
     <h2 id="histH">Per day <span class="tot" id="histRange"></span></h2>
     <div class="hist-ctrl">
@@ -273,6 +267,13 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
     <div class="chart" id="histChart"><div class="hist-empty">Loading history…</div></div>
     <details><summary>Show as a table</summary><div id="histTable"></div></details>
   </section>
+
+  <div class="cards">
+    <section class="panel" aria-live="polite"><h2>Opened <span class="tot" id="totOpens"></span></h2><div id="listOpens"></div></section>
+    <section class="panel" aria-live="polite"><h2>Visitors <span class="tot" id="totVisitors" title="Distinct internet addresses across all the apps, counted once however many apps they opened"></span></h2><div id="listVisitors"></div></section>
+  </div>
+  <!-- v1.6 (25-Nov-2026): Spanish use, from the footer's ggp-es / ggp-es-picked counters (footer v1.15) -->
+  <p class="es-line" id="esLine">In Spanish (Español): …</p>
 
   <div class="fine">
     <p>An “open” is one page load, including reloads and the author's own testing. Each app's counter started on a different date, so compare with that in mind.</p>
