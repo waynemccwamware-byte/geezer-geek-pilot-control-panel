@@ -90,6 +90,31 @@ body.embed .title-row, body.embed .purpose-line, body.embed .controls, body.embe
 body.embed .mapbox{height:calc(100vh - 168px)}
 body.embed .panel{margin-top:8px}
 .ripple{fill:none;stroke:#f5a623;pointer-events:none}
+/* v1.6: hours by aircraft type (donut). Series colors: validated dark categorical palette, fixed per type */
+.hrs{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.hrs-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hrs-head h2{font-size:14px;font-weight:600;margin:0}
+.hrs-sub{font:500 11.5px var(--mono);color:var(--text-muted)}
+.hrs-sub button{font:inherit;color:var(--amber);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.hrs-body{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#donut{width:210px;height:210px;flex:0 0 auto;overflow:visible}
+#donut .sl{stroke:var(--bg-panel);stroke-width:2;cursor:pointer;transition:opacity .15s}
+#donut .sl.dim{opacity:.28}
+#donut .c1{font:600 22px var(--mono);fill:var(--text-primary);text-anchor:middle;font-variant-numeric:tabular-nums}
+#donut .c2{font:500 11px var(--mono);fill:var(--text-muted);text-anchor:middle}
+.hlist{flex:1 1 240px;max-width:440px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hrow{display:grid;grid-template-columns:14px 1fr auto 3.4em;align-items:center;gap:8px;width:100%;text-align:left;font:13px var(--sans);color:var(--text-primary);background:none;border:1px solid transparent;border-radius:6px;padding:5px 6px;cursor:pointer}
+.hrow:hover{background:var(--bezel)}
+.hrow[aria-pressed="true"]{border-color:var(--amber-dim);background:rgba(245,166,35,0.08)}
+.hrow i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.hrow .h,.hrow .pc{font:500 12px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.hrow .pc{color:var(--text-muted)}
+.hrow.dim{opacity:.4}
+.hother[hidden]{display:none}
+.hother{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 10px;border-top:1px solid var(--bezel);padding-top:8px}
+.hother .hrow{grid-template-columns:1fr auto;font-size:12.5px;padding:3px 6px}
+.hnone{color:var(--text-muted);font-size:13px}
+@media (max-width:520px){#donut{width:180px;height:180px;margin:0 auto}}
 </style>
 <!-- GGP-FOOTER-CSS START --><!-- GGP-FOOTER-CSS END -->
 </head>
@@ -97,9 +122,9 @@ body.embed .panel{margin-top:8px}
 <div class="rig">
   <div class="title-row">
     <h1>Airports Visited</h1>
-    <span class="ver mono">v1.5</span>
+    <span class="ver mono">v1.6</span>
   </div>
-  <p class="purpose-line"><span class="purpose-label">Purpose:</span> Every airport in Wayne McClelland's ForeFlight logbook, __SPAN__, pinned by year of first visit. Filter by year, scrub or play the timeline, tap a pin for details.</p>
+  <p class="purpose-line"><span class="purpose-label">Purpose:</span> Every airport in Wayne McClelland's ForeFlight logbook, __SPAN__, pinned by year of first visit. Filter by year, scrub or play the timeline, tap a pin for details, or a type in the hours chart to see where you flew it.</p>
   <div class="stat" id="stat"></div>
   <div class="card controls">
     <div class="chips" id="chips"></div>
@@ -118,7 +143,12 @@ body.embed .panel{margin-top:8px}
     <div class="hint" id="hint">Scroll or pinch to zoom · IDs appear when zoomed in</div>
   </div>
   <div class="card panel empty" id="panel">Tap a pin for airport details.</div>
-  <p class="fine">Data: Wayne's ForeFlight logbook (departure, destination and airports in the Route field), simulator sessions left out; snapshot of __SNAP__. Names and coordinates from ForeFlight, or from the OurAirports database where ForeFlight's logbook lookup had none.</p>
+  <div class="card hrs" id="hrs">
+    <div class="hrs-head"><h2>Hours by aircraft type</h2><span class="hrs-sub" id="hrsSub"></span></div>
+    <div class="hrs-body"><svg id="donut" viewBox="-105 -105 210 210" role="img" aria-label="Donut chart of total flight hours by aircraft type"></svg><div class="hlist" id="hlist"></div></div>
+    <div class="hother" id="hother" hidden></div>
+  </div>
+  <p class="fine">Data: Wayne's ForeFlight logbook (departure, destination and airports in the Route field), simulator sessions left out; snapshot of __SNAP__. Hours are logbook total time by aircraft type, for the years selected above, with subtypes combined (all 172s together, the T182 with the 182, SR22T with the SR22); tapping a type shows the airports flown in it. Names and coordinates from ForeFlight, or from the OurAirports database where ForeFlight's logbook lookup had none.</p>
 </div>
 <!-- GGP-FOOTER START --><!-- GGP-FOOTER END -->
 
@@ -126,6 +156,8 @@ body.embed .panel{margin-top:8px}
 <script>
 // [id, name, city, region, country, lat, lon, first-visit year, flights] — no dates by design
 const AIR=__AIR__;
+// hours by aircraft type: t = [key, label] by total desc; h = {key: {year: hours}}; apt = {airport id: [keys]}
+const HRS=__HRS__;
 const GEO=__GEO__;
 (() => {
 const panel=document.getElementById('panel');
@@ -199,7 +231,8 @@ function drawGlobe(moving){
   air.forEach(a=>{const p=gproj([a.lon,a.lat]);a.gx=p[0];a.gy=p[1];a.front=d3.geoDistance([a.lon,a.lat],c)<Math.PI/2-0.02});
   render();
 }
-const vis=a=>on.has(a.yr)&&a.yr<=through;
+let typeF=null;   // null, or a Set of type keys picked in the hours chart
+const vis=a=>on.has(a.yr)&&a.yr<=through&&(!typeF||(HRS.apt[a.id]||[]).some(t=>typeF.has(t)));
 function render(){
   const globe=mode==='globe', div=globe?1:k;
   const all=air.filter(vis), list=all.filter(a=>!globe||a.front).sort((a,b)=>a.yr-b.yr), r=4.6*Math.pow(k,0.2)/div;
@@ -217,11 +250,50 @@ function render(){
     .attr('x',a=>X(a)+r+2/div).attr('y',a=>Y(a)+4/div).attr('font-size',12/div).attr('stroke-width',3/div).text(a=>a.id);
   const ctryN=new Set(all.map(a=>a.ctry)).size, stN=new Set(all.filter(a=>a.ctry==='United States').map(a=>a.rg)).size;
   document.getElementById('stat').innerHTML=`<b>${all.length}</b> airports · <b>${stN}</b> US states · <b>${ctryN}</b> ${ctryN===1?'country':'countries'} · ${Y0}–${through}`;
+  drawHours();
+}
+// ---- hours by aircraft type ----
+const SERIES=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef'], OTHER_C='#5b6472';
+const TLAB=Object.fromEntries(HRS.t), named=HRS.t.map(x=>x[0]).filter(k=>k!=='OTHER').slice(0,SERIES.length);
+const tcol=Object.fromEntries(named.map((k,i)=>[k,SERIES[i]]));
+const donut=d3.select('#donut'), hlist=document.getElementById('hlist'), hother=document.getElementById('hother'), hrsSub=document.getElementById('hrsSub');
+const arc=d3.arc().innerRadius(62).outerRadius(100).cornerRadius(2), pie=d3.pie().sort(null).value(d=>d.v).padAngle(0.012);
+const fmtH=v=>v.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+let otherOpen=false;
+function setTypeF(keys){const same=typeF&&keys&&keys.length===typeF.size&&keys.every(k=>typeF.has(k));typeF=(!keys||same)?null:new Set(keys);render()}
+function hoursNow(){const out=[];HRS.t.forEach(([k])=>{let v=0;for(const y in HRS.h[k]){const n=+y;if(on.has(n)&&n<=through)v+=HRS.h[k][y]}if(v>0.04)out.push({k,v})});return out}
+function drawHours(){
+  const rows=hoursNow(), tot=d3.sum(rows,d=>d.v);
+  const top=named.map(k=>rows.find(r=>r.k===k)).filter(Boolean), rest=rows.filter(r=>!tcol[r.k]);
+  const restK=rest.map(r=>r.k), restV=d3.sum(rest,r=>r.v);
+  const segs=top.map(r=>({k:r.k,keys:[r.k],v:r.v,c:tcol[r.k],lab:TLAB[r.k]}));
+  if(restV>0) segs.push({k:'_other',keys:restK,v:restV,c:OTHER_C,lab:`Other (${rest.length} ${rest.length===1?'type':'types'})`});
+  const isOn=s=>typeF&&s.keys.every(k=>typeF.has(k))&&s.keys.length===typeF.size;
+  const dim=s=>typeF&&!s.keys.some(k=>typeF.has(k));
+  const pct=v=>tot?(v/tot*100<1&&v>0?'<1%':Math.round(v/tot*100)+'%'):'';
+  donut.selectAll('path.sl').data(pie(segs),d=>d.data.k).join('path').attr('class',d=>'sl'+(dim(d.data)?' dim':''))
+    .attr('d',arc).style('fill',d=>d.data.c)
+    .on('click',(e,d)=>{if(d.data.k==='_other'){otherOpen=true}setTypeF(d.data.keys)})
+    .selectAll('title').data(d=>[d]).join('title').text(d=>`${d.data.lab}: ${fmtH(d.data.v)} hrs (${pct(d.data.v)})`);
+  const yrsOn=YEARS.filter(y=>on.has(y)&&y<=through);
+  const span=!yrsOn.length?'no years':yrsOn.length===YEARS.length||(yrsOn[0]===Y0&&yrsOn.length===yrsOn[yrsOn.length-1]-Y0+1)?(yrsOn[0]===yrsOn[yrsOn.length-1]?`${yrsOn[0]}`:`${yrsOn[0]}–${yrsOn[yrsOn.length-1]}`):`${yrsOn.length} years`;
+  donut.selectAll('text').data([0,1]).join('text').attr('class',i=>i?'c2':'c1').attr('y',i=>i?18:4)
+    .text(i=>i?`hours · ${span}`:Math.round(tot).toLocaleString('en-US'));
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  hlist.innerHTML=segs.length?segs.map((s,i)=>`<button type="button" class="hrow${dim(s)?' dim':''}" data-i="${i}" aria-pressed="${!!isOn(s)}" style="--c:${s.c}"><i></i><span>${esc(s.lab)}${s.k==='_other'?(otherOpen?' ▴':' ▾'):''}</span><span class="h">${fmtH(s.v)}</span><span class="pc">${pct(s.v)}</span></button>`).join(''):'<div class="hnone">No hours in the years selected.</div>';
+  hlist.querySelectorAll('.hrow').forEach(b=>b.onclick=()=>{const s=segs[+b.dataset.i];if(s.k==='_other'){otherOpen=!otherOpen;if(!otherOpen&&isOn(s)){typeF=null}render();return}setTypeF(s.keys)});
+  hother.hidden=!(otherOpen&&rest.length);
+  hother.innerHTML=rest.sort((a,b)=>b.v-a.v).map(r=>`<button type="button" class="hrow${typeF&&!typeF.has(r.k)?' dim':''}" data-k="${r.k}" aria-pressed="${!!(typeF&&typeF.size===1&&typeF.has(r.k))}"><span>${esc(TLAB[r.k]||r.k)}</span><span class="h">${fmtH(r.v)}</span></button>`).join('');
+  hother.querySelectorAll('.hrow').forEach(b=>b.onclick=()=>setTypeF([b.dataset.k]));
+  if(typeF){const n=air.filter(vis).length, lab=typeF.size===1?TLAB[[...typeF][0]]:'the other types';
+    hrsSub.innerHTML=`Map: ${n} ${n===1?'airport':'airports'} flown in ${esc(lab)} · <button type="button" id="hrsClr">show all</button>`;
+    document.getElementById('hrsClr').onclick=()=>setTypeF(null)}
+  else hrsSub.textContent='Tap a type to see its airports';
 }
 function place(a){const parts=[a.city,/^[A-Za-z]/.test(a.rg)&&a.rg!==a.city?a.rg:'',a.ctry==='United States'?'':a.ctry].filter(Boolean);return parts.join(', ')}
 function pick(a){sel=a;panel.className='card panel';panel.style.setProperty('--pc',yc(a.yr));
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  panel.innerHTML=`<div class="id">${esc(a.id)}</div><div class="nm">${esc(a.name)}</div><div class="meta">${esc(place(a))}${place(a)?' · ':''}first visited <b>${a.yr}</b> · <b>${a.n}</b> ${a.n===1?'flight':'flights'}</div>`;render()}
+  panel.innerHTML=`<div class="id">${esc(a.id)}</div><div class="nm">${esc(a.name)}</div><div class="meta">${esc(place(a))}${place(a)?' · ':''}first visited <b>${a.yr}</b> · <b>${a.n}</b> ${a.n===1?'flight':'flights'}${(HRS.apt[a.id]||[]).length?' · '+HRS.apt[a.id].map(t=>esc(TLAB[t]||t)).join(', '):''}</div>`;render()}
 
 const zoom=d3.zoom().scaleExtent([1,60]).on('zoom',e=>{k=e.transform.k;g.attr('transform',e.transform);if(!zRaf)zRaf=requestAnimationFrame(()=>{zRaf=0;landStroke();render()})});
 svg.call(zoom);

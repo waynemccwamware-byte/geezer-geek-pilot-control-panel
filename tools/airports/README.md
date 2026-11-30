@@ -14,3 +14,11 @@
 features of v1.3–v1.4 now live in it). Seven airports Wayne back-filled into old entries after a FlySto
 cross-check (MRLB, MM45, KRTN, KBMT, MBPV, MMLM, MX-1804) were added to airports.json by hand, since
 refresh.py does not re-count edited entries.
+
+29-Nov-2026 (v1.6): "Hours by aircraft type" donut under the map. refresh.py now also keeps hours.json
+(total time per type family per year, and which type families flew into each airport; no dates). Subtypes are
+combined (Wayne): all 172s = C172, T182 = C182, SR22T = SR22, P32R = PA32, C152 = C150. Families come from the
+connector's aircraft_info type designator, or TAILTYPE in refresh.py for tails it has no info for; a new tail
+it can't place is filed as OTHER and reported as "NEW TYPE" so it can be added to TAILTYPE/TYPE_LABEL.
+Rebuild the hours from scratch with every logbook page and --hours-full. Baseline built 29-Nov-2026 from all
+1,150 entries: 3,791.9 hrs, which matches ForeFlight's logbook totals less 9.4 hrs of simulator time.

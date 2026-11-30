@@ -3,7 +3,7 @@
 
 Run from the Control Panel repo root:
 
-  python3 tools/airports/refresh.py PAGE.json [PAGE.json ...] [--oa airports.csv] [--full] [--dry-run]
+  python3 tools/airports/refresh.py PAGE.json [PAGE.json ...] [--oa airports.csv] [--full] [--hours-full] [--dry-run]
 
 PAGE.json  one or more list_logbook_entries results from the ForeFlight connector, saved as-is
            (the JSON with "entries" and "airports"). A monthly run fetches entries from
@@ -11,6 +11,8 @@ PAGE.json  one or more list_logbook_entries results from the ForeFlight connecto
 --oa       OurAirports airports.csv (github.com/davidmegginson/ourairports-data). Needed only when a
            page has an airport that neither ForeFlight nor airports.json already knows.
 --full     rebuild the airport list from the pages alone (pass every page of the logbook).
+--hours-full  rebuild hours.json (hours by aircraft type) from the pages alone (pass every logbook page);
+           the airport list is still updated incrementally as usual.
 --dry-run  report only; write nothing.
 
 Files (all in tools/airports/, not published):
@@ -18,8 +20,11 @@ Files (all in tools/airports/, not published):
   state.json     last_run (date of the last refresh) and window_ids (entry IDs already counted that
                  fall in the look-back window). No flight dates are stored: the repo is public and
                  the page shows years only (Wayne's decision, 29-Oct-2026).
+  hours.json     {"h": {type: {year: total hours}}, "apt": {airport id: [types flown there]}} for the
+                 "Hours by aircraft type" chart (added 29-Nov-2026). Same entries counted as the map, plus
+                 entries with no route; types are grouped into families (all 172s = C172, T182 = C182, ...).
   geo.json       Natural Earth base map (world-atlas 2.0.2 countries-50m + us-atlas 3.0.1 states-10m)
-  template.html  the page; __AIR__, __GEO__, __SPAN__, __SNAP__ are filled in here.
+  template.html  the page; __AIR__, __HRS__, __GEO__, __SPAN__, __SNAP__ are filled in here.
 
 Limits: an entry edited or deleted after it was counted is not re-counted; an entry back-dated more
 than 60 days before the previous run is missed. Run --full with every logbook page to start clean.
@@ -48,6 +53,26 @@ EXTRA = {
 ALIAS = {'ABREOJOS': 'MX-AJS', 'LAGUNA': 'MX-0007', 'XSQA': 'MX-1384'}   # logged token -> OurAirports ident
 RENAME = {'TORTUGAS': 'MX0016', 'MMXL': 'MMML', 'KDMG': 'KDMN', 'U77': 'KSPK', 'RRTS': 'KRTS'}   # per Wayne 29/30-Oct-2026                          # logged token -> ID to count it under
 NAME = {'LAGUNA': 'Laguna San Ignacio Airstrip'}                          # display name override
+
+# ---- aircraft type families for the hours chart (Wayne, 29-Nov-2026: total time; combine subtypes) ----
+# ICAO type designator (from the connector's aircraft_info) -> family key
+FAM = {'T182': 'C182', 'C72R': 'C172', 'S22T': 'SR22', 'P28A': 'PA28', 'P28B': 'PA28', 'P28R': 'PA28',
+       'P32R': 'PA32', 'C152': 'C150', 'PA22': 'PA20', 'AA5B': 'AA5'}
+# tails the connector gives no aircraft_info for (type from the entry's make/model, 29-Nov-2026)
+TAILTYPE = {'N211WP': 'DA40', 'N9317': 'C182', 'N7266S': 'C182', 'N3444U': 'C182', 'N7306Q': 'C182',
+            'N451RK': 'SR22', 'N615CM': 'SR22', 'N213RJ': 'SR22', 'N788MG': 'SR22', 'N789KS': 'SLG4',
+            'N664JH': 'SR20', 'N801RT': 'SR20', 'N7499A': 'C172', 'N7593X': 'C172', 'N5913D': 'C150',
+            'N355AA': 'C150', 'N7949K': 'BE35', 'N66EE': 'BE33', 'N1562B': 'BE33', 'N3824R': 'BE24',
+            'N1835B': 'BE55', 'N300DL': 'PA32', 'N7347D': 'PA20', 'PN277PC': 'PC12', 'N241DG': 'PA46',
+            'N799US': 'ZODIAC', 'N19UA': 'UF10'}
+TYPE_LABEL = {'DA40': 'Diamond DA40', 'C182': 'Cessna 182', 'C162': 'Cessna 162 Skycatcher', 'SR22': 'Cirrus SR22',
+              'AA5': 'Grumman Tiger', 'SLG4': 'Sling TSi', 'C172': 'Cessna 172', 'PA28': 'Piper Cherokee',
+              'SR20': 'Cirrus SR20', 'PA32': 'Piper PA-32 (Six, Saratoga)', 'BE36': 'Beech Bonanza 36',
+              'BE33': 'Beech Bonanza 33', 'BE35': 'Beech Bonanza 35', 'C205': 'Cessna 205', 'BE24': 'Beech Sierra',
+              'DA50': 'Diamond DA50', 'C150': 'Cessna 150/152', 'FDCT': 'Flight Design CT', 'RV9': "Van's RV-9",
+              'BE55': 'Beech Baron', 'PA20': 'Piper Pacer', 'PC12': 'Pilatus PC-12', 'PA46': 'Piper Malibu',
+              'ZODIAC': 'Zodiac Sky Jeep', 'UF10': 'Urban Air Samba'}
+
 
 CC = {'US': 'United States', 'MX': 'Mexico', 'CA': 'Canada', 'PA': 'Panama', 'NI': 'Nicaragua', 'BS': 'Bahamas',
       'TC': 'Turks and Caicos', 'DO': 'Dominican Republic', 'GT': 'Guatemala', 'BZ': 'Belize', 'HN': 'Honduras',
@@ -97,16 +122,18 @@ def load_oa(path):
 
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith('--')]
-    full = '--full' in argv; dry = '--dry-run' in argv
+    full = '--full' in argv; dry = '--dry-run' in argv; hours_full = '--hours-full' in argv
     oa_path = None
     if '--oa' in argv:
         oa_path = argv[argv.index('--oa') + 1]; args.remove(oa_path)
     if not args: print(__doc__); return 2
 
-    entries, A = [], {}
+    entries, A, tinfo = [], {}, {}
     for p in args:
         d = json.load(open(p, encoding='utf-8'))
         entries += d.get('entries', [])
+        for k, v in (d.get('aircraft_info') or {}).items():
+            if v.get('type_designator'): tinfo[k] = v['type_designator']
         for k, v in (d.get('airports') or {}).items():
             A[k] = [v.get('name'), v.get('city'), v.get('state'), v.get('country'), v.get('latitude'), v.get('longitude')]
     A.update(EXTRA)
@@ -136,16 +163,54 @@ def main(argv):
         if not OA: return None, 'needs OurAirports (--oa)'
         r = oa(t); return (r, 'oa') if r else (None, 'unresolved')
 
+    hp = HERE / 'hours.json'
+    H = {'h': {}, 'apt': {}} if hours_full or not hp.exists() else json.load(open(hp, encoding='utf-8'))
+    new_types = set()
+
+    def family(ac):
+        tail = (ac.get('tail_number') or '').upper()
+        t = TAILTYPE.get(tail) or tinfo.get(tail) or tinfo.get(ac.get('tail_number'))
+        if not t:
+            new_types.add(f"{tail} ({ac.get('make_model') or '?'}) -> filed as OTHER"); return 'OTHER'
+        f = FAM.get(t, t)
+        if f not in TYPE_LABEL: new_types.add(f"{f} ({ac.get('make_model') or '?'}, {tail}) -> needs a label")
+        return f
+
+    def why_skip(e):
+        ac = e.get('aircraft') or {}
+        blob = ' '.join([e.get('remarks') or '', ac.get('tail_number') or '', ac.get('make_model') or '', str(e.get('tags', ''))])
+        return ('simulator' if ac.get('tail_number') in SIM_TAILS else 'no route' if 'route' not in e
+                else 'no flight time' if not e.get('total_hours') else 'not approved' if e.get('status') != 'approved'
+                else 'X-Plane/track log' if SKIP_RX.search(blob) else None)
+
+    def add_hours(e):
+        f = family(e.get('aircraft') or {}); y = e['date'][:4]
+        row = H['h'].setdefault(f, {}); row[y] = round(row.get(y, 0) + e['total_hours'], 1)
+        return f
+
+    hrs_added = 0.0
+    if hours_full:   # rebuild hours from every page passed; airports below still go incrementally
+        for e in entries:
+            w = why_skip(e)
+            if w is None or (w == 'no route' and e.get('total_hours') and e.get('status') == 'approved'
+                             and (e.get('aircraft') or {}).get('tail_number') not in SIM_TAILS):
+                f = add_hours(e); hrs_added += e['total_hours']
+                r = e.get('route') or {}
+                for t in [r.get('from', ''), r.get('to', '')] + toks(r.get('elements', '')):
+                    t = RENAME.get(t.strip().upper(), t.strip().upper())
+                    if t: H['apt'][t] = sorted(set(H['apt'].get(t, [])) | {f})
+
     counted, skipped, unresolved, new_ids = 0, collections.Counter(), collections.defaultdict(set), []
     vis = {}   # id -> {'rec','yr','n','end'} for airports touched by this run
     for e in entries:
         eid = e.get('logbook_entry_id'); ac = e.get('aircraft') or {}
         if eid in seen_ids or (e.get('date') or '') < win_start: skipped['already counted'] += 1; continue
-        blob = ' '.join([e.get('remarks') or '', ac.get('tail_number') or '', ac.get('make_model') or '', str(e.get('tags', ''))])
-        why = ('simulator' if ac.get('tail_number') in SIM_TAILS else 'no route' if 'route' not in e
-               else 'no flight time' if not e.get('total_hours') else 'not approved' if e.get('status') != 'approved'
-               else 'X-Plane/track log' if SKIP_RX.search(blob) else None)
+        why = why_skip(e)
         new_ids.append(eid)
+        fam = None
+        if not hours_full and e.get('total_hours') and e.get('status') == 'approved' and why in (None, 'no route') \
+                and ac.get('tail_number') not in SIM_TAILS:
+            fam = add_hours(e); hrs_added += e['total_hours']
         if why: skipped[why] += 1; continue
         counted += 1
         r = e['route']; date = e['date']; yr = int(date[:4])
@@ -157,6 +222,7 @@ def main(argv):
             if rec is None: unresolved[how].add(f'{t} ({date[:4]})'); continue
             if t in here: continue
             here.add(t)
+            if fam: H['apt'][t] = sorted(set(H['apt'].get(t, [])) | {fam})
             if rec != 'known' and t in NAME: rec = [NAME[t]] + list(rec[1:])
             v = vis.setdefault(t, {'rec': rec, 'yr': yr, 'n': 0, 'end': 0})
             v['yr'] = min(v['yr'], yr); v['n'] += 1; v['end'] += endpt
@@ -184,6 +250,10 @@ def main(argv):
     for b in bumped: print('  +', b)
     for how, ts in unresolved.items():
         if how not in ('navaid', 'fix', 'airway', 'radial/DME'): print(f'  NOT ON MAP ({how}):', ', '.join(sorted(ts)))
+    tot = {f: round(sum(v.values()), 1) for f, v in H['h'].items()}
+    print(f'hours added {hrs_added:.1f}; total {sum(tot.values()):.1f} in {len(tot)} types; '
+          + ', '.join(f'{f} {h}' for f, h in sorted(tot.items(), key=lambda x: -x[1])[:6]))
+    for n in sorted(new_types): print('  NEW TYPE', n)
     if dry: print('dry run: nothing written'); return 0
 
     json.dump(rows, open(HERE / 'airports.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
@@ -191,12 +261,17 @@ def main(argv):
     window = sorted(set(state.get('window_ids', [])) | set(new_ids)) if not full else sorted(set(new_ids))
     dates = {e.get('logbook_entry_id'): e.get('date', '') for e in entries}
     window = [i for i in window if dates.get(i, '') >= cutoff]
+    H['apt'] = {t: sorted(v) for t, v in H['apt'].items() if t in out}
+    json.dump(H, open(hp, 'w', encoding='utf-8'), separators=(',', ':'), sort_keys=True)
     json.dump({'last_run': today.isoformat(), 'window_ids': window}, open(HERE / 'state.json', 'w'), indent=0)
 
     t = (HERE / 'template.html').read_text(encoding='utf-8')
     air = [a[:9] for a in rows]
     snap = today.strftime('%d-%b-%Y')
+    order = sorted(H['h'], key=lambda f: -sum(H['h'][f].values()))
+    hrs = {'t': [[f, TYPE_LABEL.get(f, 'Other types' if f == 'OTHER' else f)] for f in order], 'h': H['h'], 'apt': H['apt']}
     t = (t.replace('__AIR__', json.dumps(air, ensure_ascii=False, separators=(',', ':')))
+          .replace('__HRS__', json.dumps(hrs, ensure_ascii=False, separators=(',', ':')))
           .replace('__GEO__', (HERE / 'geo.json').read_text(encoding='utf-8'))
           .replace('__SPAN__', f"{min(a[7] for a in air)}–{max(a[7] for a in air)}").replace('__SNAP__', snap))
     # keep the shared footer blocks the live page already has (written by tools/ggp-footer)
