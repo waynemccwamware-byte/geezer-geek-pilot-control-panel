@@ -7,7 +7,7 @@ const SWAPS = [
   ['content="GeezerGeek Pilot Apps: free tools for GA pilots"', 'content="Apps de GeezerGeek Pilot: herramientas gratis para pilotos"'],
   ['content="Weather, planning, ATC practice and safety. Free, no signup, nothing to install."', 'content="Meteorología, planeación, práctica de ATC y seguridad. Gratis, sin registro y sin nada que instalar."'],
   ['/og-image.png?', '/og-image-es.png?'],
-  ['content="GeezerGeek Pilot Apps: eleven free apps for GA pilots"', 'content="Apps de GeezerGeek Pilot: once apps gratis para pilotos"'],
+  ['content="GeezerGeek Pilot Apps: thirteen free apps for GA pilots"', 'content="Apps de GeezerGeek Pilot: trece apps gratis para pilotos"'],   // v1.41: was eleven/once, left behind at twelve
 ];
 
 export default async (request, context) => {

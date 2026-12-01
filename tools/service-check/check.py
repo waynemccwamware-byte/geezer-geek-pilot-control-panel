@@ -31,6 +31,7 @@ APPS = {   # Tally key -> live site
     'tracking-piston-ga-accidents': 'https://tracking-piston-ga-accidents.netlify.app/',   # 25-Nov-2026
     'weather-history-probability': 'https://weather-history-probability.netlify.app/',
     'digital-autopilots-quiz': 'https://digital-autopilots-quiz.netlify.app/',
+    'calibrating-plan-to-actual': 'https://calibrating-plan-to-actual.netlify.app/',   # 01-Dec-2026
     'tec-route-lookup': 'https://tec-route-lookup.netlify.app/',
     'clearance-delivery': 'https://clearance-delivery.netlify.app/',
     'atc-chair-fly-trainer': 'https://atc-chair-fly-trainer.netlify.app/',
