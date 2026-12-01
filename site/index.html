@@ -408,6 +408,13 @@
   @media (prefers-reduced-motion: reduce) {
     .launch-btn { transition: none; }
   }
+
+  /* ==== App Conventions §3d (01-Dec-2026): mixed-case group names, little air ==== */
+  .group-label{ font-family:'IBM Plex Sans', sans-serif; font-size:12.5px; font-weight:600; letter-spacing:0; text-transform:none; }
+  .purpose-line{ margin-bottom:12px; }
+  @media screen{ body{ padding-top:6px; } }
+  @media screen and (max-width:560px){ body{ padding-top:20px; } }   /* iPhone status-bar fade grays a title at 12 px */
+  /* ==== end §3d ==== */
 </style>
 <!-- GGP-FOOTER-CSS START v1.16 · 25-Nov-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
@@ -575,7 +582,7 @@
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.41</span>
+        <span class="ver mono">v1.42</span>
       </div>
     </div>
     <p class="purpose-line" data-es="Hay quien dedica su retiro a ser voluntario en un banco de alimentos o en la Cruz Roja&hellip; yo llevo médicos en avioneta a México y asesoro a otros pilotos.">Some people spend their retirement volunteering at a food bank or the Red Cross&hellip; I fly doctors to Mexico and coach fellow pilots.</p>
