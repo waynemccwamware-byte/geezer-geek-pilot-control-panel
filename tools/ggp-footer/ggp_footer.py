@@ -109,6 +109,8 @@ APPS = {
     'emergency-airstrips-mexico': dict(file='site/index.html', label='Planning Emergency Airstrips in Mexico', es=True),
     # 25-Nov-2026: new app, on the Control Panel from v1.40 in Safety Stats
     'tracking-piston-ga-accidents': dict(file='site/index.html', label='Tracking Piston GA Accidents'),
+    # 01-Dec-2026: new app, on the Control Panel from v1.41 in Weather, Avionics & Your EFB (not in SITES yet: English only)
+    'calibrating-plan-to-actual': dict(file='site/index.html', label='Calibrating your Plan to Actual Flight Data'),
     'airports-visited': dict(repo='geezer-geek-pilot-control-panel', file='site/airports/index.html', label='Airports Visited',
                              credit_link=False, all_count=False),   # the page the credit links to
     # v1.4: open-counts page, linked from the Control Panel's "Opened N times" (Wayne, 02-Nov-2026)
