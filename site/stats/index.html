@@ -88,6 +88,13 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
 .fine{font-size:11.5px;color:var(--text-muted);line-height:1.55;margin:14px 4px 0}
 .fine p{margin:0 0 6px}
 .asof{font-family:var(--mono)}
+  /* v1.13 (01-Dec-2026): the Visitors total explains itself on tap, click or hover */
+  /* GGP point tips v1 (01-Dec-2026, App Conventions): tap or click a chart point for its details; hover shows it with a mouse */
+  [data-tip]{ cursor:pointer; }
+  [data-tip]:hover circle.pt{ stroke:#e7e4dc; stroke-width:1.5; }
+  .ggp-tip{ position:fixed; z-index:60; max-width:280px; background:#0f141b; border:1px solid var(--bezel-hi, #3a4454); border-radius:6px; padding:7px 10px; font:400 12.5px/1.45 'IBM Plex Sans', sans-serif; color:#e7e4dc; box-shadow:0 6px 18px rgba(0,0,0,.45); pointer-events:none; }
+  .ggp-tip b{ font-weight:600; color:#fff; }
+  .ggp-tip .m{ color:var(--text-muted, #8b93a1); font-size:11.5px; }
 </style>
 <!-- GGP-FOOTER-CSS START v1.16 · 25-Nov-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
@@ -251,7 +258,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
 </head>
 <body>
 <div class="rig">
-  <div class="callsign-row"><h1>App Open Counts</h1><span class="ver mono">v1.12</span></div>
+  <div class="callsign-row"><h1>App Open Counts</h1><span class="ver mono">v1.13</span></div>
   <p class="purpose-line"><span class="purpose-label">Purpose:</span> How many times each GeezerGeek Pilot app has been opened, and by how many visitors, each list most first. Reading these numbers doesn't add to them.</p>
 
   <!-- v1.12 (Wayne, 28-Nov-2026): Per day chart moved to the top; grey notes stay at the very bottom -->
@@ -270,7 +277,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
 
   <div class="cards">
     <section class="panel" aria-live="polite"><h2>Opened <span class="tot" id="totOpens"></span></h2><div id="listOpens"></div></section>
-    <section class="panel" aria-live="polite"><h2>Visitors <span class="tot" id="totVisitors" title="Distinct internet addresses across all the apps, counted once however many apps they opened"></span></h2><div id="listVisitors"></div></section>
+    <section class="panel" aria-live="polite"><h2>Visitors <span class="tot" id="totVisitors" data-tip="Visitors, all apps&#10;Distinct internet addresses across all the apps, counted once however many apps they opened"></span></h2><div id="listVisitors"></div></section>
   </div>
   <!-- v1.6 (25-Nov-2026): Spanish use, from the footer's ggp-es / ggp-es-picked counters (footer v1.15) -->
   <p class="es-line" id="esLine">In Spanish (Español): …</p>
@@ -672,6 +679,36 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
   document.querySelectorAll('a[href="/reference"], a[href="https://geezer-geek-pilot-control-panel.netlify.app/reference"]')
     .forEach(a => { a.href = OUT; a.target = '_blank'; a.rel = 'noopener'; });
 })();
+</script>
+<script>
+  // ---------- GGP point tips v1 (App Conventions): any SVG/HTML element with data-tip="line 1\nline 2…" shows a small card ----------
+  // Tap or click pins it (tap elsewhere, a real scroll or Esc closes); with a mouse, hovering shows it too. First line bold; a line starting "#" is muted.
+  (function(){
+    let tip = null, pinned = null, y0 = 0;
+    const box = () => { if (!tip){ tip = document.createElement('div'); tip.className = 'ggp-tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; document.body.appendChild(tip); } return tip; };
+    const escT = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const show = (el, x, y) => {
+      const t = box();
+      t.innerHTML = el.getAttribute('data-tip').split('\n').map((l, i) => i === 0 ? '<b>' + escT(l) + '</b>' : l.startsWith('#') ? '<div class="m">' + escT(l.slice(1)) + '</div>' : '<div>' + escT(l) + '</div>').join('');
+      t.hidden = false;
+      const r = t.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+      let left = x + 12, top = y + 12;
+      if (left + r.width > vw - 6) left = Math.max(6, x - r.width - 12);
+      if (top + r.height > vh - 6) top = Math.max(6, y - r.height - 12);
+      t.style.left = left + 'px'; t.style.top = top + 'px'; y0 = window.scrollY;
+    };
+    const hide = () => { if (tip) tip.hidden = true; pinned = null; };
+    document.addEventListener('click', e => {
+      const el = e.target.closest && e.target.closest('[data-tip]');
+      if (!el){ hide(); return; }
+      if (pinned === el){ hide(); return; }
+      pinned = el; show(el, e.clientX, e.clientY);
+    });
+    document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || pinned) return; const el = e.target.closest && e.target.closest('[data-tip]'); if (el) show(el, e.clientX, e.clientY); });
+    document.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse' || pinned) return; const el = e.target.closest && e.target.closest('[data-tip]'); if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) hide(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+    window.addEventListener('scroll', () => { if (tip && !tip.hidden && Math.abs(window.scrollY - y0) > 40) hide(); }, { passive: true });   // a nudge doesn't close it
+  })();
 </script>
 </body>
 </html>
