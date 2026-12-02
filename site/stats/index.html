@@ -96,7 +96,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
   .ggp-tip b{ font-weight:600; color:#fff; }
   .ggp-tip .m{ color:var(--text-muted, #8b93a1); font-size:11.5px; }
 </style>
-<!-- GGP-FOOTER-CSS START v1.16 · 25-Nov-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-CSS START v1.17 · 02-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (function () {
   if (window.ggpLang) return;
@@ -239,6 +239,9 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
 .ggp-footer .ggp-pill span{ text-wrap:balance; }
 @media (max-width:400px){ .ggp-footer .ggp-pill{ font-size:12px; padding:8px 12px; gap:6px; } }
 .ggp-footer a:focus-visible, .ggp-footer .ggp-pill:focus-visible{ outline:2px solid var(--ggp-amber); outline-offset:2px; }
+/* v1.17: the row at the top left that holds the ‹ All Apps › nav (ggp-nav.js); here so its height is set before the script runs */
+.ggp-nav-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:0 0 8px; min-height:28px; }
+@media print{ .ggp-nav-row{ display:none !important; } }
 @media print{
   .ggp-footer .ggp-back, .ggp-footer .ggp-extra, .ggp-footer .ggp-count, .ggp-footer .ggp-actions{ display:none !important; }
   .ggp-footer{ border-top:0; margin-top:8px; padding-top:0; }
@@ -292,7 +295,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
   </div>
 </div>
 
-<!-- GGP-FOOTER START v1.16 · 25-Nov-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER START v1.17 · 02-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
 <footer class="ggp-footer" data-ggp-all="off">
   <div class="ggp-back"><a href="https://geezer-geek-pilot-control-panel.netlify.app/" data-es="&larr; Volver a las apps de GeezerGeek Pilot">&larr; Back to GeezerGeek Pilot Apps</a></div>
   <div class="ggp-credit">Wayne McClelland (<a href="https://geezer-geek-pilot-control-panel.netlify.app/airports/" target="_blank" rel="noopener" data-es="aeropuertos visitados">airports visited</a>), <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a></div>
@@ -563,7 +566,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
     .catch(() => { chart.innerHTML = '<div class="hist-empty">Daily history unavailable right now.</div>'; });
 })();
 </script>
-<!-- GGP-FOOTER-JS START v1.16 · 25-Nov-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-JS START v1.17 · 02-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (() => {
   if (window.__ggpFooter) return;

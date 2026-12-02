@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = 'v1.16 · 25-Nov-2026'
+VERSION = 'v1.17 · 02-Dec-2026'
 
 CONTROL_PANEL_URL = 'https://geezer-geek-pilot-control-panel.netlify.app/'
 # v1.14: the Control Panel's /reference function serves the Reference Materials Doc as an inline PDF
@@ -35,6 +35,12 @@ FEEDBACK_USER, FEEDBACK_DOMAIN = 'waynemcc', 'wamware.com'
 VIDEOS_URL = 'https://www.youtube.com/playlist?list=PLZEU99ONr5bE'
 VIDEOS_LABEL = 'YouTube intros to the apps'
 FEEDBACK_LABEL = 'Feedback to GeezerGeek Pilot'   # v1.7: matches the Control Panel button
+# v1.17 (02-Dec-2026): app-to-app nav  ‹ All Apps ›  at the top left of every app (App Conventions §4a, Wayne).
+# The nav's code and the app order live in ONE file served by the Control Panel (site/ggp-nav.js); this script only
+# adds the <script> tag to the JS block. Each app also needs <nav id="ggpNav" class="ggp-nav" …></nav> in its header
+# (placed by hand, since every header differs); --check reports an app that lacks it.
+NAV_URL = CONTROL_PANEL_URL + 'ggp-nav.js'
+NAV_TAG = f'<script src="{NAV_URL}" defer></script>'
 
 SHARE_LABEL = 'Share GeezerGeek Pilot Apps with pilot friends'
 SHARE_TITLE = 'GeezerGeek Pilot Apps'
@@ -84,11 +90,12 @@ INSTALL_ICON = ('<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke=
 # videos: show the YouTube intros pill (default True; off on the Control Panel, which has its own button).
 # label: the app's name as it should appear in the feedback email's subject.
 # es: the page has a Spanish UI (v1.15); without it only the footer follows a Spanish choice.
+# nav: load the shared ‹ All Apps › nav (default True; off for the Control Panel and pages that are not apps), v1.17.
 # all_count: also hit the shared Tally counter wamware/ggp-all (default True), whose `visitor` is unique visitors
 #   across every app (v1.12, Wayne 10-Nov-2026). Off for pages that are not apps (the stats page, the airports map).
 APPS = {
     # count_base: estimated opens before the Tally counter started (20-Oct-2026); added to the shown number.
-    'geezer-geek-pilot-control-panel': dict(file='site/index.html', back=False, count=True, count_base=300, count_href='stats/', es=True,
+    'geezer-geek-pilot-control-panel': dict(file='site/index.html', back=False, count=True, count_base=300, count_href='stats/', es=True, nav=False,
                                             feedback=False, videos=False, label='GeezerGeek Pilot Apps',   # has its own feedback button under the purpose line
                                             install=('installBtn', 'Add this app to Home Screen')),
     'weather-history-probability': dict(file='site/index.html', label='Weather History and Probability'),
@@ -112,9 +119,9 @@ APPS = {
     # 01-Dec-2026: new app, on the Control Panel from v1.41 in Weather, Avionics & Your EFB (not in SITES yet: English only)
     'calibrating-plan-to-actual': dict(file='site/index.html', label='Calibrating your Plan to Actual Flight Data'),
     'airports-visited': dict(repo='geezer-geek-pilot-control-panel', file='site/airports/index.html', label='Airports Visited',
-                             credit_link=False, all_count=False),   # the page the credit links to
+                             credit_link=False, all_count=False, nav=False),   # the page the credit links to
     # v1.4: open-counts page, linked from the Control Panel's "Opened N times" (Wayne, 02-Nov-2026)
-    'open-counts': dict(repo='geezer-geek-pilot-control-panel', file='site/stats/index.html', label='App Open Counts', all_count=False),
+    'open-counts': dict(repo='geezer-geek-pilot-control-panel', file='site/stats/index.html', label='App Open Counts', all_count=False, nav=False),
 }
 
 LANG_CORE = r'''
@@ -282,6 +289,9 @@ CSS = f'''<!-- GGP-FOOTER-CSS START {VERSION} · shared footer styles + language
 .ggp-footer .ggp-pill span{{ text-wrap:balance; }}
 @media (max-width:400px){{ .ggp-footer .ggp-pill{{ font-size:12px; padding:8px 12px; gap:6px; }} }}
 .ggp-footer a:focus-visible, .ggp-footer .ggp-pill:focus-visible{{ outline:2px solid var(--ggp-amber); outline-offset:2px; }}
+/* v1.17: the row at the top left that holds the ‹ All Apps › nav (ggp-nav.js); here so its height is set before the script runs */
+.ggp-nav-row{{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:0 0 8px; min-height:28px; }}
+@media print{{ .ggp-nav-row{{ display:none !important; }} }}
 @media print{{
   .ggp-footer .ggp-back, .ggp-footer .ggp-extra, .ggp-footer .ggp-count, .ggp-footer .ggp-actions{{ display:none !important; }}
   .ggp-footer{{ border-top:0; margin-top:8px; padding-top:0; }}
@@ -436,8 +446,14 @@ BLOCKS = [
 ]
 
 
+def js_block(cfg):
+    if not cfg.get('nav', True):
+        return JS
+    return JS.replace('</script>\n<!-- GGP-FOOTER-JS END -->', '</script>\n' + NAV_TAG + '\n<!-- GGP-FOOTER-JS END -->')
+
+
 def render(cfg):
-    return {'css': head_block(cfg), 'html': footer_html(cfg), 'js': JS}
+    return {'css': head_block(cfg), 'html': footer_html(cfg), 'js': js_block(cfg)}
 
 
 def main(argv):
@@ -463,6 +479,8 @@ def main(argv):
                 problems.append(f'{key} block found {len(found)}x')
                 continue
             out = rx.sub(lambda m: want[key], out, count=1)
+        if cfg.get('nav', True) and 'id="ggpNav"' not in out:
+            problems.append('no <nav id="ggpNav"> placeholder in the header (App Conventions §4a)')
         if problems:
             print(f'{app}: {"; ".join(problems)}')
             status = 1

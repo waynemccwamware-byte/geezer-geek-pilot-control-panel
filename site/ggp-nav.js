@@ -101,6 +101,12 @@
       '<a class="ggp-nav-arrow" href="' + esc(prev.url) + '" title="' + esc(tPrev) + '" aria-label="' + esc(tPrev) + '">&lsaquo;</a>' +
       '<a class="ggp-nav-all" href="' + esc(withLang(CP)) + '" title="GeezerGeek Pilot Apps">' + GRID + '<span>' + L('All Apps', 'Todas las apps') + '</span></a>' +
       '<a class="ggp-nav-arrow" href="' + esc(next.url) + '" title="' + esc(tNext) + '" aria-label="' + esc(tNext) + '">&rsaquo;</a>';
+    // Line the row up with the title under it (apps indent their title rows differently).
+    var row = nav.parentElement, below = row && row.classList.contains('ggp-nav-row') ? row.nextElementSibling : null;
+    if (below) {
+      var cs = getComputedStyle(below);
+      row.style.paddingLeft = cs.paddingLeft; row.style.paddingRight = cs.paddingRight;
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 

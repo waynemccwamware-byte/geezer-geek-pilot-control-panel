@@ -28,6 +28,12 @@ What the blocks do:
   (`all_count=False`, written as `data-ggp-all="off"` on the footer).
 - v1.9: a "YouTube intros to the apps" pill links to the GeezerGeek Pilot Apps playlist (new tab).
   The Control Panel has its own button beside the feedback button instead (`videos=False`).
+- v1.17 (02-Dec-2026): every app loads the shared app-to-app nav `‹ All Apps ›` (`site/ggp-nav.js` on the Control Panel,
+  App Conventions §4a): the JS block ends with its `<script … defer>` tag and the head block styles `.ggp-nav-row`.
+  The nav's code and the app order live only in `ggp-nav.js`. Each app also needs, at the top left of its header,
+  `<div class="ggp-nav-row"><nav id="ggpNav" class="ggp-nav" aria-label="GeezerGeek Pilot apps"></nav></div>`
+  (placed by hand; `--check` reports an app without it). `nav=False` for the Control Panel, the stats page and the airports map.
+  A page area that handles its own sideways swipes gets `data-ggp-noswipe`.
 - The Control Panel maps the footer's colors to its light/dark tokens with one rule in its own CSS
   (`body .ggp-footer { --ggp-amber: var(--amber); … }`).
 
