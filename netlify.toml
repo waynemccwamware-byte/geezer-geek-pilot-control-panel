@@ -7,3 +7,11 @@
 # v1.23: Netlify functions (reference.mjs serves the Reference Materials Doc as an inline PDF at /reference)
 [functions]
   directory = "netlify/functions"
+
+# 02-Dec-2026: shared app-to-app nav (‹ All Apps ›), loaded by every app. Always revalidate, so a
+# reordered or new app shows up in every app's arrows on the next open.
+[[headers]]
+  for = "/ggp-nav.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    Content-Type = "text/javascript; charset=utf-8"
