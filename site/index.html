@@ -578,6 +578,9 @@
 @media print{ .ggp-lang-switch{ display:none !important; } }
 </style>
 <!-- GGP-FOOTER-CSS END -->
+<style>/* 02-Dec-2026: same 12 px side margin in every app (title 16 px from the edge on a phone) */
+html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(12px, env(safe-area-inset-right)); }
+</style>
 </head>
 <body>
   <div class="rig">
@@ -585,7 +588,7 @@
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.44</span>
+        <span class="ver mono">v1.45</span>
       </div>
     </div>
     <p class="purpose-line" data-es="Hay quien dedica su retiro a ser voluntario en un banco de alimentos o en la Cruz Roja&hellip; yo llevo médicos en avioneta a México y asesoro a otros pilotos.">Some people spend their retirement volunteering at a food bank or the Red Cross&hellip; I fly doctors to Mexico and coach fellow pilots.</p>
