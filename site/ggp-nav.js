@@ -12,12 +12,13 @@
  * Reminder: Mexican Airstrips leaves New on 20-Jan-2027 (to Weather, Avionics & Your EFB) and
  * Planning Emergency Airstrips on 22-Jan-2027 (to Time, Route & Fuel Planning): reorder then.
  *
- * Prev / next wrap around. On touch screens a horizontal swipe (away from maps, inputs, sideways-
+ * Prev / next wrap around. Cmd-[ / Cmd-] (Ctrl- off a Mac) go to the previous / next app.
+ * On touch screens a horizontal swipe (away from maps, inputs, sideways-
  * scrolling boxes and pop-ups) does the same, with the destination's name sliding in from the edge.
  */
 (function () {
   'use strict';
-  var NAV_VERSION = 'v1.0 · 02-Dec-2026';
+  var NAV_VERSION = 'v1.1 · 02-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
   var CP = 'https://geezer-geek-pilot-control-panel.netlify.app/';
   var APPS = [
     // [netlify site name, English name, Spanish name (only where the app has a Spanish UI)]
@@ -43,6 +44,8 @@
   var es = !!(G && G.es);
   var L = function (en, sp) { return es && sp ? sp : en; };
   var withLang = function (u) { return G && G.withLang ? G.withLang(u) : u; };
+  var MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+  var KEY = MAC ? '⌘' : 'Ctrl-';
 
   // Which app is this? (deploy previews are "<id>--<site>.netlify.app")
   var site = location.hostname.replace(/\.netlify\.app$/, '').replace(/^[a-z0-9-]+--/, '');
@@ -95,8 +98,8 @@
   function render() {
     var nav = document.getElementById('ggpNav');
     if (!nav) return;
-    var tPrev = L('Previous app: ', 'App anterior: ') + prev.name;
-    var tNext = L('Next app: ', 'App siguiente: ') + next.name;
+    var tPrev = L('Previous app', 'App anterior') + ' (' + KEY + '[): ' + prev.name;
+    var tNext = L('Next app', 'App siguiente') + ' (' + KEY + ']): ' + next.name;
     nav.innerHTML =
       '<a class="ggp-nav-arrow" href="' + esc(prev.url) + '" title="' + esc(tPrev) + '" aria-label="' + esc(tPrev) + '">&lsaquo;</a>' +
       '<a class="ggp-nav-all" href="' + esc(withLang(CP)) + '" title="GeezerGeek Pilot Apps">' + GRID + '<span>' + L('All Apps', 'Todas las apps') + '</span></a>' +
@@ -109,6 +112,17 @@
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
+
+  // ---- keyboard: Cmd-[ / Cmd-] on a Mac (Ctrl-[ / Ctrl-] elsewhere) = previous / next app ----
+  // Takes over the browser's own Back / Forward for that key on these pages (the Back button still works).
+  // e.code, so it's the [ ] keys wherever they sit on the keyboard layout.
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'BracketLeft' && e.code !== 'BracketRight') return;
+    if (!(MAC ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) || e.altKey || e.shiftKey) return;
+    if (!document.getElementById('ggpNav') || e.defaultPrevented) return;   // pages without the nav row keep the browser's keys
+    e.preventDefault();
+    location.href = (e.code === 'BracketLeft' ? prev : next).url;
+  }, true);
 
   // ---- swipe left / right on touch screens ----
   if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
