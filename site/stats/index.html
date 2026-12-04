@@ -290,7 +290,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
     <p>“Visitors” counts distinct internet addresses (not people). Each app's row counts an address once for that app, so someone using three apps appears in three rows. The total at the top of the Visitors card counts each address once across all the apps, from 10-Nov-2026 when that shared count began; the Opened total adds up the rows.</p>
     <p>Since 09-Nov-2026 every app counts on Tally. Fuel and Weather counted elsewhere before that: their opens carry the earlier count forward, but their visitors start from 09-Nov-2026. The Control Panel's opens include 300 estimated from before it had a counter.</p>
     <p>“Per day” comes from a reading of every counter taken each night just after midnight Pacific time by the daily service check (history from 12-Nov-2026; the first day is partial). A day's bar is the increase between two readings. “New visitors” is the day's increase in distinct addresses: people seen for the first time, not everyone who visited that day. A faded bar covers less than a full day; a missed reading folds its days into the next bar.</p>
-    <p>“Email subscribers” (Tracking Piston GA Accidents) counts distinct email addresses that are confirmed, have pings turned on, and have at least one rule or watch that can send a ping. The author's own address is included. Only the number is read; no address leaves that app. In “Per day” it's plotted as the count at each nightly reading (from 28-Nov-2026), not a daily increase.</p>
+    <p>“Email subscribers” (Tracking Piston GA Accidents) counts distinct email addresses that are confirmed, have pings turned on, and have at least one rule or watch that can send a ping. The author's own address is included. Only the number is read; no address leaves that app. The line under it (from 04-Dec-2026) is the setup funnel for the last 30 days, with the author's own address left out: “started” = a new address asked for a sign-in code, “confirmed” = it signed in (which starts its pings), “signed back in” = an existing account signed in on a device. In “Per day” it's plotted as the count at each nightly reading (from 28-Nov-2026), not a daily increase.</p>
     <p>Read <span class="asof" id="asof">—</span>.</p>
   </div>
 </div>
@@ -392,7 +392,9 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
         if (!el) return;
         fetch(a.subs + (a.subs.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
           .then(d => { if (d && typeof d.subscribers === 'number')
-            el.innerHTML = `✉ <b>${fmt(d.subscribers)}</b> email subscriber${d.subscribers === 1 ? '' : 's'} to pings`; })
+            el.innerHTML = `✉ <b>${fmt(d.subscribers)}</b> email subscriber${d.subscribers === 1 ? '' : 's'} to pings`
+              // v1.16 (Wayne, 03-Dec-2026): setup funnel from the app's v0.51 accounts (numbers only, author left out)
+              + (d.funnel && d.funnel.last30 ? `<br>Last 30 days: <b>${fmt(d.funnel.last30.new)}</b> started · <b>${fmt(d.funnel.last30.confirmed)}</b> confirmed · <b>${fmt(d.funnel.last30.back)}</b> signed back in${d.funnel.countedFrom ? '' : ' (counting from 04-Dec-2026)'}` : ''); })
           .catch(() => {});
       });
     }
