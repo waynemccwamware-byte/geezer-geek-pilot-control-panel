@@ -34,6 +34,13 @@ What the blocks do:
   `<div class="ggp-nav-row"><nav id="ggpNav" class="ggp-nav" aria-label="GeezerGeek Pilot apps"></nav></div>`
   (placed by hand; `--check` reports an app without it). `nav=False` for the Control Panel, the stats page and the airports map.
   A page area that handles its own sideways swipes gets `data-ggp-noswipe`.
+- v1.18 (04-Dec-2026): a floating Feedback button at the bottom right of every app and the Control Panel, built by the JS block
+  (trialled in Mexican Airstrips v1.19). Round icon on phones, icon + "Feedback" wider; × hides it for the browser session.
+  It fades out while any `.ggp-feedback` pill/button is on screen, while the map is expanded (`body.map-big`), or while a
+  full-screen cover or `<dialog open>` is up, and lifts above `.leaflet-control`, `.maplibregl-ctrl` and anything marked
+  `data-ggp-fab-avoid` (Clearance Delivery's Push to talk). Its email = the pill's subject plus one context line (app, `.ver`,
+  device, OS, browser, window size). The footer carries `data-ggp-app` (the label) and, with `fab=False`, `data-ggp-fab="off"`
+  (stats page, airports map). The pill's email is unchanged (subject only).
 - The Control Panel maps the footer's colors to its light/dark tokens with one rule in its own CSS
   (`body .ggp-footer { --ggp-amber: var(--amber); … }`).
 
