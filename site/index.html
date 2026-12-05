@@ -104,7 +104,7 @@
 
   .mono { font-family: 'IBM Plex Mono', monospace; }
 
-  .rig { width: 100%; max-width: 640px; }
+  .rig { width: 100%; max-width: 1100px; }   /* v1.46: 1,100 px at every width, like the apps (was 640 px under 940 px) */
 
   .callsign-row {
     display: flex;
@@ -233,7 +233,6 @@
   }
 
   @media (min-width: 940px) {
-    .rig { max-width: 1100px; }
     .app-row.row-3 { grid-template-columns: 1fr 1fr 1fr; }
     .app-row.row-3 > .app-cell:last-child { grid-column: auto; }
   }
