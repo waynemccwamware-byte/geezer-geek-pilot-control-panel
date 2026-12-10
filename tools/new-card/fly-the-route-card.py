@@ -47,6 +47,19 @@ o.append('<defs><linearGradient id="ftrSky" x1="0" y1="0" x2="0" y2="1"><stop of
 # horizon
 hf = norm((fw[0], fw[1], 0)); hy = P((cam[0] + hf[0]*1e4, cam[1] + hf[1]*1e4, cam[2]))[1]
 o.append(f'<rect width="{W}" height="{H}" fill="url(#ftrGnd)"/><rect width="{W}" height="{hy:.1f}" fill="url(#ftrSky)"/>')
+# v1.50 (Wayne): a mountain profile along the top edge, the San Gabriels and Santa Monicas behind the shelf (stylized)
+import random
+random.seed(7)
+def ridge(base, amp, step, seed):
+    random.seed(seed); y = []; v = 0
+    for i in range(0, W + step, step):
+        v = .6 * v + random.uniform(-1, 1); y.append((i, base - amp * (0.5 + 0.5 * math.sin(i / 23 + seed) * math.sin(i / 61 + 2 * seed)) - amp * .25 * v))
+    return y
+o.append(f'<rect width="{W}" height="26" fill="url(#ftrSky)"/>')
+for base, amp, step, col, sd in ((24, 18, 8, '#3a3124', 3), (31, 11, 6, '#463b29', 11)):
+    r = ridge(base, amp, step, sd)
+    o.append(f'<polygon points="0,{base + 8} ' + ' '.join(f'{x:.0f},{y:.1f}' for x, y in r) + f' {W},{base + 8}" fill="{col}"/>')
+    o.append(f'<polyline points="' + ' '.join(f'{x:.0f},{y:.1f}' for x, y in r) + '" fill="none" stroke="#6a5a3e" stroke-width=".7" opacity=".6"/>')
 # ocean: south of the coast, out to far south
 c = [p3(lo, la, 0) for lo, la in COAST]
 sea = c + [p3(COAST[-1][0], 33.0, 0), p3(COAST[0][0], 33.0, 0)]
@@ -69,9 +82,9 @@ for _, q in sorted(walls, key=lambda w: -w[0]):
 rt_ = PRE + ROUTE
 rp = [p3(*r) for r in rt_]
 o.append(f'<polyline points="{pts([p3(lo,la,0) for lo,la,_ in rt_])}" fill="none" stroke="#000" stroke-width=".8" opacity=".35"/>')
-o.append(f'<polyline points="{pts(rp[:2])}" fill="none" stroke="#ffc72c" stroke-width="2" stroke-linecap="round"/>')
+o.append(f'<polyline points="{pts(rp[:2])}" fill="none" stroke="#ffc72c" stroke-width="2" stroke-linecap="round" opacity=".4"/>')
 ac = p3(*AC)
-o.append(f'<polyline points="{pts([rp[1], ac])}" fill="none" stroke="#ffc72c" stroke-width="2.2" stroke-linecap="round"/>')
+o.append(f'<polyline points="{pts([rp[1], ac])}" fill="none" stroke="#ffc72c" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>')
 o.append(f'<polyline points="{pts([ac, rp[2]])}" fill="none" stroke="#ff2bd6" stroke-width="2.6" stroke-linecap="round"/>')
 o.append(f'<polyline points="{pts(rp[2:])}" fill="none" stroke="#29c5f6" stroke-width="2" stroke-linecap="round" opacity=".85"/>')
 # the shelf's top and edges, red (inside)
