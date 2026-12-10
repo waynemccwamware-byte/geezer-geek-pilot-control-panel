@@ -25,8 +25,8 @@ AC = (LON0, LAT0, 5500)
 
 # camera: south-southwest of the aircraft, looking NNE and a little down
 W, H = 400, 112
-tgt = (-6, -2, z(5000))
-az, el, dist, f = math.radians(192), math.radians(30), 34.0, 300
+tgt = (-5.5, -1.5, z(5000))
+az, el, dist, f = math.radians(192), math.radians(30), 34.0, 360
 cam = (tgt[0] + dist*math.cos(el)*math.sin(az), tgt[1] + dist*math.cos(el)*math.cos(az), tgt[2] + dist*math.sin(el))
 def norm(v): l = math.sqrt(sum(c*c for c in v)); return tuple(c/l for c in v)
 def sub(a,b): return tuple(x-y for x,y in zip(a,b))
@@ -36,7 +36,7 @@ fw = norm(sub(tgt, cam)); rt = norm(cross(fw, (0,0,1))); up = cross(rt, fw)
 def P(p):
     d = sub(p, cam); x, y, zz = dot(d, rt), dot(d, up), dot(d, fw)
     zz = max(zz, .5)
-    return (W/2 + f*x/zz, H*0.47 - f*y/zz, zz)
+    return (W/2 + f*x/zz, H*0.52 - f*y/zz, zz)
 def p3(lon, lat, ft): x, y = xy(lon, lat); return P((x, y, z(ft)))
 def pts(L): return ' '.join(f'{a:.1f},{b:.1f}' for a, b, *_ in L)
 
@@ -69,17 +69,17 @@ for _, q in sorted(walls, key=lambda w: -w[0]):
 rt_ = PRE + ROUTE
 rp = [p3(*r) for r in rt_]
 o.append(f'<polyline points="{pts([p3(lo,la,0) for lo,la,_ in rt_])}" fill="none" stroke="#000" stroke-width=".8" opacity=".35"/>')
-o.append(f'<polyline points="{pts(rp[:2])}" fill="none" stroke="#ffc72c" stroke-width="1.4" stroke-linecap="round"/>')
+o.append(f'<polyline points="{pts(rp[:2])}" fill="none" stroke="#ffc72c" stroke-width="2" stroke-linecap="round"/>')
 ac = p3(*AC)
-o.append(f'<polyline points="{pts([rp[1], ac])}" fill="none" stroke="#ffc72c" stroke-width="1.6" stroke-linecap="round"/>')
-o.append(f'<polyline points="{pts([ac, rp[2]])}" fill="none" stroke="#ff2bd6" stroke-width="1.8" stroke-linecap="round"/>')
-o.append(f'<polyline points="{pts(rp[2:])}" fill="none" stroke="#29c5f6" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>')
+o.append(f'<polyline points="{pts([rp[1], ac])}" fill="none" stroke="#ffc72c" stroke-width="2.2" stroke-linecap="round"/>')
+o.append(f'<polyline points="{pts([ac, rp[2]])}" fill="none" stroke="#ff2bd6" stroke-width="2.6" stroke-linecap="round"/>')
+o.append(f'<polyline points="{pts(rp[2:])}" fill="none" stroke="#29c5f6" stroke-width="2" stroke-linecap="round" opacity=".85"/>')
 # the shelf's top and edges, red (inside)
 o.append(f'<polygon points="{pts(top)}" fill="rgba(70,125,230,.26)"/>')
 o.append('<g fill="none" stroke="#ff3a3a" stroke-linejoin="round">')
-o.append(f'<polygon points="{pts(top)}" stroke-width="1.3"/>')
-o.append(f'<polygon points="{pts(bot)}" stroke-width="1" opacity=".7"/>')
-for i in range(n): o.append(f'<line x1="{bot[i][0]:.1f}" y1="{bot[i][1]:.1f}" x2="{top[i][0]:.1f}" y2="{top[i][1]:.1f}" stroke-width=".8" opacity=".75"/>')
+o.append(f'<polygon points="{pts(top)}" stroke-width="2.2"/>')
+o.append(f'<polygon points="{pts(bot)}" stroke-width="1.5" opacity=".7"/>')
+for i in range(n): o.append(f'<line x1="{bot[i][0]:.1f}" y1="{bot[i][1]:.1f}" x2="{top[i][0]:.1f}" y2="{top[i][1]:.1f}" stroke-width="1.2" opacity=".75"/>')
 o.append('</g>')
 # aircraft: drop line, 3-D-ish silhouette heading toward SMO, tag
 g = p3(AC[0], AC[1], 0)
@@ -88,18 +88,18 @@ hdg = math.atan2(*(lambda a, b: (b[0]-a[0], b[1]-a[1]))(xy(*ROUTE[0][:2]), xy(*R
 def ac3(dx, dy, dz=0):  # aircraft-frame offsets in NM: dx right, dy forward
     s, cs = math.sin(hdg), math.cos(hdg); x0, y0 = xy(AC[0], AC[1])
     return P((x0 + dx*cs + dy*s, y0 - dx*s + dy*cs, z(AC[2]) + dz))
-k = 2.6
+k = 2.8
 fus = [ac3(0, 1.0*k), ac3(.12*k, .3*k), ac3(.12*k, -.9*k), ac3(0, -1.0*k), ac3(-.12*k, -.9*k), ac3(-.12*k, .3*k)]
 wing = [ac3(-1.05*k, .05*k), ac3(1.05*k, .05*k), ac3(1.05*k, -.2*k), ac3(-1.05*k, -.2*k)]
 tail = [ac3(-.4*k, -.75*k), ac3(.4*k, -.75*k), ac3(.4*k, -.95*k), ac3(-.4*k, -.95*k)]
 fin = [ac3(0, -.6*k), ac3(0, -.98*k), ac3(0, -.98*k, .35*k), ac3(0, -.85*k, .35*k)]
 for shp in (wing, tail, fus, fin):
     o.append(f'<polygon points="{pts(shp)}" fill="#ffd200" stroke="#5a4200" stroke-width=".5" stroke-linejoin="round"/>')
-tx, ty = ac[0] + 14, ac[1] - 16
-o.append(f'<rect x="{tx-1:.1f}" y="{ty-9:.1f}" width="34" height="12" rx="2.5" fill="#111821" fill-opacity=".92"/>')
-o.append(f'<text x="{tx+16:.1f}" y="{ty:.1f}" font-family="monospace" font-size="9" font-weight="700" fill="#ffd200" text-anchor="middle">5,500\'</text>')
-lab = p3(-118.86, 33.99, 10000)
-o.append(f'<rect x="{lab[0]-4:.1f}" y="{lab[1]-16:.1f}" width="118" height="10" rx="2" fill="#111821" fill-opacity=".88"/>')
-o.append(f'<text x="{lab[0]+55:.1f}" y="{lab[1]-8.6:.1f}" font-family="monospace" font-size="6.4" fill="#9cc2ff" text-anchor="middle">LOS ANGELES CLASS B 5,000&#8211;10,000</text>')
+tx, ty = ac[0] + 14, ac[1] - 12
+o.append(f'<rect x="{tx-1:.1f}" y="{ty-15:.1f}" width="56" height="20" rx="3.5" fill="#111821" fill-opacity=".92"/>')
+o.append(f'<text x="{tx+27:.1f}" y="{ty:.1f}" font-family="monospace" font-size="15" font-weight="700" fill="#ffd200" text-anchor="middle">5,500\'</text>')
+lab = p3(-118.80, 34.00, 5000)
+o.append(f'<rect x="{lab[0]-4:.1f}" y="{lab[1]+3:.1f}" width="150" height="17" rx="3" fill="#111821" fill-opacity=".88"/>')
+o.append(f'<text x="{lab[0]+71:.1f}" y="{lab[1]+15.5:.1f}" font-family="monospace" font-size="11" fill="#9cc2ff" text-anchor="middle">LA CLASS B 5,000&#8211;10,000</text>')
 o.append('</svg>')
 print('\n'.join(o))

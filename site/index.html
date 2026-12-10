@@ -952,7 +952,61 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
             </svg>
             <p class="app-desc" data-es="Planea un día de vuelo de hasta cinco tramos &mdash; anota la hora de despegue y, por tramo, los aeropuertos, el ETE y el combustible, y calcula cada hora desde que sales de casa hasta que llegas al destino. O deja que Claude tome el ETE y el combustible de ForeFlight; los días guardados se sincronizan entre tus dispositivos.">Plans a flying day of up to five legs &mdash; enter wheels-up time plus each leg's airports, ETE, and fuel, and it works out every clock time from leaving home to arriving destination. Or let Claude pull ETE and fuel from ForeFlight; saved days sync across your devices.</p>
           </a>
-            <a class="app-cell" href="https://fuel-to-add.netlify.app/" data-es-aria-label="Abrir How Much Fuel to Add?" aria-label="Open How Much Fuel to Add?">
+          <!-- v1.50 (10-Dec-2026): card graphic: a Spotlight view of the real LA Class B 5,000-10,000 shelf at a gentle 3-D angle (tools/new-card/fly-the-route-card.py). v1.49: Fly the Route — thru 3D Airspace added here (middle of the row, Wayne), static card (not in New yet; Wayne). Graphic: its vertical profile, the route climbing to cruise under a Class B shelf, through a Class C and down into the arrival -->
+          <a class="app-cell" href="https://fly-the-route.netlify.app/" data-es-aria-label="Abrir Fly the Route — thru 3D Airspace" aria-label="Open Fly the Route — thru 3D Airspace">
+            <h3 class="app-name" data-es="Fly the Route — thru 3D Airspace<span class=&quot;en-only&quot;>solo en inglés</span>">Fly the Route — thru 3D Airspace</h3>
+            <!-- v1.50: drawn by tools/new-card/fly-the-route-card.py (the real LA Class B 5,000-10,000 shelf, FAA ADDS) -->
+            <svg class="app-preview" viewBox="0 0 400 112" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Spotlight view at a gentle 3-D angle: the real Los Angeles Class B shelf from 5,000 to 10,000 feet north of Santa Monica, see-through blue with its edges outlined red because the aircraft is inside it, the magenta route from Van Nuys to Santa Monica running through it and the yellow aircraft at 5,500 feet">
+<defs><linearGradient id="ftrSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#22324a"/></linearGradient><linearGradient id="ftrGnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f2c20"/><stop offset="1" stop-color="#3a3626"/></linearGradient></defs>
+<rect width="400" height="112" fill="url(#ftrGnd)"/><rect width="400" height="-149.6" fill="url(#ftrSky)"/>
+<polygon points="-132.4,48.8 -63.4,75.4 -0.3,105.5 82.0,111.7 152.6,89.3 208.4,80.8 249.8,87.5 276.6,97.1 305.3,113.3 363.6,155.0 381.8,206.3 482.5,235.7 527.3,236.8 537.8,183.6 609.9,186.5 903.5,259.8 33586.1,21125.6 -15418.0,26333.7" fill="#0f2236"/>
+<polyline points="-132.4,48.8 -63.4,75.4 -0.3,105.5 82.0,111.7 152.6,89.3 208.4,80.8 249.8,87.5 276.6,97.1 305.3,113.3 363.6,155.0 381.8,206.3 482.5,235.7 527.3,236.8 537.8,183.6 609.9,186.5 903.5,259.8" fill="none" stroke="#b9ad8c" stroke-width=".7" opacity=".7"/>
+<polygon points="363.1,70.3 406.4,98.9 302.5,113.3 366.5,219.4 299.9,238.8 117.8,108.3 227.6,90.8 282.0,102.1 326.2,96.1" fill="none" stroke="#4a8ae8" stroke-width=".6" opacity=".45"/>
+<polygon points="299.9,238.8 160.0,283.3 16.2,129.0 29.3,122.4 117.8,108.3" fill="none" stroke="#4a8ae8" stroke-width=".6" opacity=".45"/>
+<polygon points="434.5,55.9 472.4,70.4 518.3,98.6 452.4,112.4 406.4,98.9 454.0,89.5 419.5,69.0 363.1,70.3 326.2,96.1 305.5,81.4 304.0,67.2 341.1,47.2 360.7,45.1" fill="none" stroke="#4a8ae8" stroke-width=".6" opacity=".45"/>
+<polygon points="304.0,67.2 305.5,81.4 326.2,96.1 282.0,102.1 227.6,90.8 117.8,108.3 29.3,122.4 137.6,69.3 341.1,47.2" fill="rgba(47,111,208,.10)" stroke="#4a8ae8" stroke-width=".5" stroke-dasharray="2 2" opacity=".7"/>
+<polygon points="307.6,46.2 309.3,59.5 331.1,73.3 285.3,78.9 228.6,68.3 114.4,84.8 22.0,98.2 135.5,48.1 345.5,27.6" fill="rgba(70,125,230,.22)"/>
+<polygon points="345.5,27.6 307.6,46.2 311.4,23.7 350.1,6.7" fill="rgba(70,125,230,.16)"/>
+<polygon points="135.5,48.1 345.5,27.6 350.1,6.7 133.2,25.4" fill="rgba(70,125,230,.16)"/>
+<polygon points="307.6,46.2 309.3,59.5 313.4,35.9 311.4,23.7" fill="rgba(70,125,230,.16)"/>
+<polygon points="309.3,59.5 331.1,73.3 336.5,48.7 313.4,35.9" fill="rgba(70,125,230,.16)"/>
+<polygon points="22.0,98.2 135.5,48.1 133.2,25.4 13.9,71.8" fill="rgba(70,125,230,.16)"/>
+<polygon points="285.3,78.9 228.6,68.3 229.8,44.1 288.8,53.9" fill="rgba(70,125,230,.16)"/>
+<polygon points="331.1,73.3 285.3,78.9 288.8,53.9 336.5,48.7" fill="rgba(70,125,230,.16)"/>
+<polygon points="228.6,68.3 114.4,84.8 110.8,59.4 229.8,44.1" fill="rgba(70,125,230,.16)"/>
+<polygon points="114.4,84.8 22.0,98.2 13.9,71.8 110.8,59.4" fill="rgba(70,125,230,.16)"/>
+<polyline points="-84.4,34.2 218.7,29.7 269.7,84.2 592.2,153.7" fill="none" stroke="#000" stroke-width=".8" opacity=".35"/>
+<polyline points="-93.4,13.6 219.2,9.4" fill="none" stroke="#ffc72c" stroke-width="2" stroke-linecap="round"/>
+<polyline points="219.2,9.4 250.5,43.1" fill="none" stroke="#ffc72c" stroke-width="2.2" stroke-linecap="round"/>
+<polyline points="250.5,43.1 272.6,59.8" fill="none" stroke="#ff2bd6" stroke-width="2.6" stroke-linecap="round"/>
+<polyline points="272.6,59.8 609.3,130.7" fill="none" stroke="#29c5f6" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+<polygon points="311.4,23.7 313.4,35.9 336.5,48.7 288.8,53.9 229.8,44.1 110.8,59.4 13.9,71.8 133.2,25.4 350.1,6.7" fill="rgba(70,125,230,.26)"/>
+<g fill="none" stroke="#ff3a3a" stroke-linejoin="round">
+<polygon points="311.4,23.7 313.4,35.9 336.5,48.7 288.8,53.9 229.8,44.1 110.8,59.4 13.9,71.8 133.2,25.4 350.1,6.7" stroke-width="2.2"/>
+<polygon points="307.6,46.2 309.3,59.5 331.1,73.3 285.3,78.9 228.6,68.3 114.4,84.8 22.0,98.2 135.5,48.1 345.5,27.6" stroke-width="1.5" opacity=".7"/>
+<line x1="307.6" y1="46.2" x2="311.4" y2="23.7" stroke-width="1.2" opacity=".75"/>
+<line x1="309.3" y1="59.5" x2="313.4" y2="35.9" stroke-width="1.2" opacity=".75"/>
+<line x1="331.1" y1="73.3" x2="336.5" y2="48.7" stroke-width="1.2" opacity=".75"/>
+<line x1="285.3" y1="78.9" x2="288.8" y2="53.9" stroke-width="1.2" opacity=".75"/>
+<line x1="228.6" y1="68.3" x2="229.8" y2="44.1" stroke-width="1.2" opacity=".75"/>
+<line x1="114.4" y1="84.8" x2="110.8" y2="59.4" stroke-width="1.2" opacity=".75"/>
+<line x1="22.0" y1="98.2" x2="13.9" y2="71.8" stroke-width="1.2" opacity=".75"/>
+<line x1="135.5" y1="48.1" x2="133.2" y2="25.4" stroke-width="1.2" opacity=".75"/>
+<line x1="345.5" y1="27.6" x2="350.1" y2="6.7" stroke-width="1.2" opacity=".75"/>
+</g>
+<line x1="250.5" y1="43.1" x2="248.7" y2="66.2" stroke="#fff" stroke-width=".7" stroke-dasharray="1.6 1.3" opacity=".85"/>
+<polygon points="276.9,39.2 224.0,48.4 221.3,45.3 273.5,36.3" fill="#ffd200" stroke="#5a4200" stroke-width=".5" stroke-linejoin="round"/>
+<polygon points="251.0,32.8 231.7,36.0 229.5,33.8 248.7,30.7" fill="#ffd200" stroke="#5a4200" stroke-width=".5" stroke-linejoin="round"/>
+<polygon points="263.9,56.1 251.3,47.4 236.9,33.2 238.6,31.7 242.6,32.3 257.4,46.3" fill="#ffd200" stroke="#5a4200" stroke-width=".5" stroke-linejoin="round"/>
+<polygon points="243.2,36.1 238.8,31.9 239.4,23.5 240.8,24.8" fill="#ffd200" stroke="#5a4200" stroke-width=".5" stroke-linejoin="round"/>
+<rect x="263.5" y="16.1" width="56" height="20" rx="3.5" fill="#111821" fill-opacity=".92"/>
+<text x="291.5" y="31.1" font-family="monospace" font-size="15" font-weight="700" fill="#ffd200" text-anchor="middle">5,500'</text>
+<rect x="76.9" y="90.6" width="150" height="17" rx="3" fill="#111821" fill-opacity=".88"/>
+<text x="151.9" y="103.1" font-family="monospace" font-size="11" fill="#9cc2ff" text-anchor="middle">LA CLASS B 5,000&#8211;10,000</text>
+</svg>
+            <p class="app-desc" data-es="Escribe una ruta con sus altitudes y mírala contra el espacio aéreo Clase B, C y D y las áreas prohibidas y restringidas de la FAA: en un mapa, en un perfil vertical y en 3-D, donde puedes volarla &mdash; para ver dónde podrías entrar a un espacio aéreo o pasar cerca. También graba un video del vuelo.">Enter a route and its altitudes and see it against the FAA's Class B, C and D airspace and the Prohibited and Restricted areas &mdash; on a map, in a vertical profile and in 3-D, where you can fly it &mdash; to find where you might enter airspace or pass close. It can also record a video of the flight.</p>
+          </a>
+          <a class="app-cell" href="https://fuel-to-add.netlify.app/" data-es-aria-label="Abrir How Much Fuel to Add?" aria-label="Open How Much Fuel to Add?">
             <h3 class="app-name" data-es="How Much Fuel to Add?<span class=&quot;en-only&quot;>solo en inglés</span>">How Much Fuel to Add?</h3>
             <svg class="app-preview" viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="Equation: 42.0 minus 30.0 equals 12.0 gallons to add, split into 6.0 gallons left and 6.0 gallons right tank">
               <rect width="200" height="56" fill="#1b222c"/>
@@ -965,60 +1019,6 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
               <text x="150" y="47.5" font-family="monospace" font-size="9.5" fill="#8b93a1" text-anchor="middle">R&#8195;<tspan fill="#f5a623">6.0 gal</tspan></text>
             </svg>
             <p class="app-desc" data-es="Anota el combustible que tendrás al terminar el tramo actual y el mínimo que necesitas para el siguiente &mdash; alterno y reserva incluidos &mdash; y calcula cuánto cargar, en galones y litros, total y por lado.">Enter the fuel you'll have after the current leg and the minimum you need for the next &mdash; alternate and reserve included &mdash; and it works out how much to add, in gallons and liters, total and per side.</p>
-          </a>
-          <!-- v1.50 (10-Dec-2026): card graphic: a Spotlight view of the real LA Class B 5,000-10,000 shelf at a gentle 3-D angle (tools/new-card/fly-the-route-card.py). v1.49: Fly the Route — thru 3D Airspace added here, static card (not in New yet; Wayne). Graphic: its vertical profile, the route climbing to cruise under a Class B shelf, through a Class C and down into the arrival -->
-          <a class="app-cell" href="https://fly-the-route.netlify.app/" data-es-aria-label="Abrir Fly the Route — thru 3D Airspace" aria-label="Open Fly the Route — thru 3D Airspace">
-            <h3 class="app-name" data-es="Fly the Route — thru 3D Airspace<span class=&quot;en-only&quot;>solo en inglés</span>">Fly the Route — thru 3D Airspace</h3>
-            <!-- v1.50: drawn by tools/new-card/fly-the-route-card.py (the real LA Class B 5,000-10,000 shelf, FAA ADDS) -->
-            <svg class="app-preview" viewBox="0 0 400 112" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Spotlight view at a gentle 3-D angle: the real Los Angeles Class B shelf from 5,000 to 10,000 feet north of Santa Monica, see-through blue with its edges outlined red because the aircraft is inside it, the magenta route from Van Nuys to Santa Monica running through it and the yellow aircraft at 5,500 feet">
-<defs><linearGradient id="ftrSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#22324a"/></linearGradient><linearGradient id="ftrGnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f2c20"/><stop offset="1" stop-color="#3a3626"/></linearGradient></defs>
-<rect width="400" height="112" fill="url(#ftrGnd)"/><rect width="400" height="-120.6" fill="url(#ftrSky)"/>
-<polygon points="-70.8,42.7 -13.2,64.3 39.3,88.7 107.0,93.6 164.4,75.5 210.2,68.7 244.2,74.1 266.3,81.9 290.0,94.9 338.0,128.5 353.1,169.5 435.2,192.9 471.6,193.8 480.3,151.3 539.1,153.7 777.1,211.9 28252.8,17430.9 -12583.9,21771.0" fill="#0f2236"/>
-<polyline points="-70.8,42.7 -13.2,64.3 39.3,88.7 107.0,93.6 164.4,75.5 210.2,68.7 244.2,74.1 266.3,81.9 290.0,94.9 338.0,128.5 353.1,169.5 435.2,192.9 471.6,193.8 480.3,151.3 539.1,153.7 777.1,211.9" fill="none" stroke="#b9ad8c" stroke-width=".7" opacity=".7"/>
-<polygon points="337.1,60.2 372.8,83.3 287.7,94.9 340.7,179.9 286.7,195.3 136.2,90.9 226.0,76.8 270.8,85.9 307.0,81.1" fill="none" stroke="#4a8ae8" stroke-width=".6" opacity=".45"/>
-<polygon points="286.7,195.3 173.6,230.6 53.4,107.6 64.0,102.3 136.2,90.9" fill="none" stroke="#4a8ae8" stroke-width=".6" opacity=".45"/>
-<polygon points="395.8,48.5 427.0,60.2 464.6,83.1 410.5,94.2 372.8,83.3 411.8,75.7 383.5,59.1 337.1,60.2 307.0,81.1 289.9,69.2 288.6,57.7 318.9,41.4 335.1,39.7" fill="none" stroke="#4a8ae8" stroke-width=".6" opacity=".45"/>
-<polygon points="288.6,57.7 289.9,69.2 307.0,81.1 270.8,85.9 226.0,76.8 136.2,90.9 64.0,102.3 151.8,59.3 318.9,41.4" fill="rgba(47,111,208,.10)" stroke="#4a8ae8" stroke-width=".5" stroke-dasharray="2 2" opacity=".7"/>
-<polygon points="291.6,40.3 293.1,51.1 311.1,62.2 273.6,66.8 227.0,58.2 133.7,71.5 58.2,82.3 150.2,41.9 322.5,25.2" fill="rgba(70,125,230,.22)"/>
-<polygon points="322.5,25.2 291.6,40.3 294.8,21.8 326.4,8.0" fill="rgba(70,125,230,.16)"/>
-<polygon points="150.2,41.9 322.5,25.2 326.4,8.0 148.4,23.2" fill="rgba(70,125,230,.16)"/>
-<polygon points="291.6,40.3 293.1,51.1 296.6,31.6 294.8,21.8" fill="rgba(70,125,230,.16)"/>
-<polygon points="293.1,51.1 311.1,62.2 315.6,41.9 296.6,31.6" fill="rgba(70,125,230,.16)"/>
-<polygon points="58.2,82.3 150.2,41.9 148.4,23.2 51.9,60.5" fill="rgba(70,125,230,.16)"/>
-<polygon points="273.6,66.8 227.0,58.2 228.1,38.2 276.6,46.1" fill="rgba(70,125,230,.16)"/>
-<polygon points="311.1,62.2 273.6,66.8 276.6,46.1 315.6,41.9" fill="rgba(70,125,230,.16)"/>
-<polygon points="227.0,58.2 133.7,71.5 130.9,50.5 228.1,38.2" fill="rgba(70,125,230,.16)"/>
-<polygon points="133.7,71.5 58.2,82.3 51.9,60.5 130.9,50.5" fill="rgba(70,125,230,.16)"/>
-<polyline points="-31.7,30.8 217.9,27.1 260.5,71.4 524.9,127.4" fill="none" stroke="#000" stroke-width=".8" opacity=".35"/>
-<polyline points="-38.9,13.8 218.5,10.4" fill="none" stroke="#ffc72c" stroke-width="1.4" stroke-linecap="round"/>
-<polyline points="218.5,10.4 244.6,37.8" fill="none" stroke="#ffc72c" stroke-width="1.6" stroke-linecap="round"/>
-<polyline points="244.6,37.8 263.0,51.3" fill="none" stroke="#ff2bd6" stroke-width="1.8" stroke-linecap="round"/>
-<polyline points="263.0,51.3 538.8,108.5" fill="none" stroke="#29c5f6" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>
-<polygon points="294.8,21.8 296.6,31.6 315.6,41.9 276.6,46.1 228.1,38.2 130.9,50.5 51.9,60.5 148.4,23.2 326.4,8.0" fill="rgba(70,125,230,.26)"/>
-<g fill="none" stroke="#ff3a3a" stroke-linejoin="round">
-<polygon points="294.8,21.8 296.6,31.6 315.6,41.9 276.6,46.1 228.1,38.2 130.9,50.5 51.9,60.5 148.4,23.2 326.4,8.0" stroke-width="1.3"/>
-<polygon points="291.6,40.3 293.1,51.1 311.1,62.2 273.6,66.8 227.0,58.2 133.7,71.5 58.2,82.3 150.2,41.9 322.5,25.2" stroke-width="1" opacity=".7"/>
-<line x1="291.6" y1="40.3" x2="294.8" y2="21.8" stroke-width=".8" opacity=".75"/>
-<line x1="293.1" y1="51.1" x2="296.6" y2="31.6" stroke-width=".8" opacity=".75"/>
-<line x1="311.1" y1="62.2" x2="315.6" y2="41.9" stroke-width=".8" opacity=".75"/>
-<line x1="273.6" y1="66.8" x2="276.6" y2="46.1" stroke-width=".8" opacity=".75"/>
-<line x1="227.0" y1="58.2" x2="228.1" y2="38.2" stroke-width=".8" opacity=".75"/>
-<line x1="133.7" y1="71.5" x2="130.9" y2="50.5" stroke-width=".8" opacity=".75"/>
-<line x1="58.2" y1="82.3" x2="51.9" y2="60.5" stroke-width=".8" opacity=".75"/>
-<line x1="150.2" y1="41.9" x2="148.4" y2="23.2" stroke-width=".8" opacity=".75"/>
-<line x1="322.5" y1="25.2" x2="326.4" y2="8.0" stroke-width=".8" opacity=".75"/>
-</g>
-<line x1="244.6" y1="37.8" x2="243.0" y2="56.9" stroke="#fff" stroke-width=".7" stroke-dasharray="1.6 1.3" opacity=".85"/>
-<polygon points="264.8,34.8 224.6,41.8 222.4,39.4 262.2,32.7" fill="#ffd200" stroke="#5a4200" stroke-width=".5" stroke-linejoin="round"/>
-<polygon points="244.9,30.0 230.2,32.4 228.5,30.7 243.1,28.4" fill="#ffd200" stroke="#5a4200" stroke-width=".5" stroke-linejoin="round"/>
-<polygon points="255.0,47.5 245.3,41.0 234.1,30.3 235.4,29.1 238.5,29.6 249.9,40.2" fill="#ffd200" stroke="#5a4200" stroke-width=".5" stroke-linejoin="round"/>
-<polygon points="239.0,32.5 235.6,29.3 236.0,22.8 237.2,23.9" fill="#ffd200" stroke="#5a4200" stroke-width=".5" stroke-linejoin="round"/>
-<rect x="257.6" y="12.8" width="34" height="12" rx="2.5" fill="#111821" fill-opacity=".92"/>
-<text x="274.6" y="21.8" font-family="monospace" font-size="9" font-weight="700" fill="#ffd200" text-anchor="middle">5,500'</text>
-<rect x="64.7" y="43.0" width="118" height="10" rx="2" fill="#111821" fill-opacity=".88"/>
-<text x="123.7" y="50.4" font-family="monospace" font-size="6.4" fill="#9cc2ff" text-anchor="middle">LOS ANGELES CLASS B 5,000&#8211;10,000</text>
-</svg>
-            <p class="app-desc" data-es="Escribe una ruta con sus altitudes y mírala contra el espacio aéreo Clase B, C y D y las áreas prohibidas y restringidas de la FAA: en un mapa, en un perfil vertical y en 3-D, donde puedes volarla &mdash; para ver dónde podrías entrar a un espacio aéreo o pasar cerca. También graba un video del vuelo.">Enter a route and its altitudes and see it against the FAA's Class B, C and D airspace and the Prohibited and Restricted areas &mdash; on a map, in a vertical profile and in 3-D, where you can fly it &mdash; to find where you might enter airspace or pass close. It can also record a video of the flight.</p>
           </a>
 
           </div>

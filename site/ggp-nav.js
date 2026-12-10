@@ -34,8 +34,8 @@
     ['clearance-delivery', 'Clearance Delivery Trainer'],
     ['atc-chair-fly-trainer', 'ATC Chair-Fly Trainer'],
     ['days-flight-schedule', "Day's Flight Schedule"],
+    ['fly-the-route', 'Fly the Route — thru 3D Airspace'],   // 10-Dec-2026 (Control Panel v1.49)
     ['fuel-to-add', 'How Much Fuel to Add?'],
-    ['fly-the-route', 'Fly the Route — thru 3D Airspace']   // 10-Dec-2026 (Control Panel v1.49)
   ];
 
   if (window.__ggpNav) return;
