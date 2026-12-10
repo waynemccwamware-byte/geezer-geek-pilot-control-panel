@@ -106,7 +106,7 @@ APPS = {
     'atc-chair-fly-trainer': dict(file='site/index.html', label='ATC Chair-Fly Trainer', extras=[
         ('Write-up on Simple Chair-Flying Exercise for Listen, Set, Read Back',
          'https://docs.google.com/document/d/1DKgs6nKMK6VDG0y59rxrQ6QCxwCi_waNuai61etXfFM/preview')]),
-    'days-flight-schedule': dict(file='site/index.html', label="Day's Flight Schedule", install=('installBtn', 'Install this app')),
+    'days-flight-schedule': dict(file='site/index.html', label="Day's Flight Schedule"),   # v1.19: no install pill (not installable since V7.4, App Conventions §8)
     'fuel-to-add': dict(file='site/index.html', label='How Much Fuel to Add?'),
     'clearance-delivery': dict(file='site/index.html', label='Clearance Delivery Trainer'),
     'piston-ga-stats': dict(file='site/index.html', label='GA Accident Stats'),
