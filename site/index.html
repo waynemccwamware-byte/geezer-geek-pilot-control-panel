@@ -13,11 +13,11 @@
 <meta property="og:site_name" content="GeezerGeek Pilot Apps">
 <meta property="og:title" content="GeezerGeek Pilot Apps: free tools for GA pilots">
 <meta property="og:description" content="Weather, planning, ATC practice and safety. Free, no signup, nothing to install.">
-<meta property="og:image" content="https://geezer-geek-pilot-control-panel.netlify.app/og-image.png?v=7">
+<meta property="og:image" content="https://geezer-geek-pilot-control-panel.netlify.app/og-image.png?v=8">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1800">
 <meta property="og:image:height" content="945">
-<meta property="og:image:alt" content="GeezerGeek Pilot Apps: thirteen free apps for GA pilots">
+<meta property="og:image:alt" content="GeezerGeek Pilot Apps: free GA pilot apps, shown by a 3-D airstrip view, an emergency-airstrip route over Baja, weather odds and an accident-rate funnel">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
@@ -416,7 +416,7 @@
   @media screen and (max-width:560px){ body{ padding-top:20px; } }   /* iPhone status-bar fade grays a title at 12 px */
   /* ==== end §3d ==== */
 </style>
-<!-- GGP-FOOTER-CSS START v1.18 · 04-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-CSS START v1.19 · 10-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (function () {
   if (window.ggpLang) return;
@@ -616,7 +616,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.46</span>
+        <span class="ver mono">v1.47</span>
       </div>
     </div>
     <div class="intro">
@@ -1021,7 +1021,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
 
     <p class="disclaimer" data-es="Aviso: no soy instructor de tierra ni instructor de vuelo. Toda la información es de carácter general y debe verificarse con un instructor de vuelo certificado y con tu propia investigación.">Disclaimer: I am neither a ground instructor nor a flight instructor. All information is for general background and should be verified with a certified flight instructor and your own research.</p>
 
-    <!-- GGP-FOOTER START v1.18 · 04-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
+    <!-- GGP-FOOTER START v1.19 · 10-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
 <footer class="ggp-footer" data-ggp-app="GeezerGeek Pilot Apps">
   <div class="ggp-credit">Wayne McClelland (<a href="https://geezer-geek-pilot-control-panel.netlify.app/airports/" target="_blank" rel="noopener" data-es="aeropuertos visitados">airports visited</a>), <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a></div>
   <div class="ggp-count" id="ggpCount" data-base="300" data-href="stats/"></div>
@@ -1126,7 +1126,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
     if (still || !g.classList.contains('is-new')) stillSvg(g);
   });
 </script>
-<!-- GGP-FOOTER-JS START v1.18 · 04-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-JS START v1.19 · 10-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (() => {
   if (window.__ggpFooter) return;
@@ -1153,7 +1153,8 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
     if (!btn) return;
     ev.preventDefault();
     if (navigator.share) {
-      try { await navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL }); return; }
+      // v1.19: share sheet gets only title + link, so the message is just the preview card (Wayne, 10-Dec-2026); SHARE_TEXT stays for the email fallback
+      try { await navigator.share({ title: SHARE_TITLE, url: SHARE_URL }); return; }
       catch (err) { if (err && err.name === 'AbortError') return; /* else fall through */ }
     }
     try {
@@ -1340,6 +1341,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
 </script>
 </body>
 </html>
+<!-- v1.47 (10-Dec-2026): new link-preview card (tools/og-card/card.html, built by build_card.py): title plus four of the card graphics, 3-D airstrip (frame with the whole pattern), emergency-airstrip course over all of Baja, weather bars, accident funnel (Wayne); og-image.png and og-image-es.png re-rendered (?v=8). Footer v1.19: the share sheet sends only the link and title, no extra text line (trial on the Control Panel first). -->
 <!-- v1.36 (24-Nov-2026): Mexican Airstrips card drops the robrc.net thanks (kept in the app); Emergency card ends "send the airstrip options to ForeFlight" (Wayne). -->
 <!-- v1.41 (01-Dec-2026): Calibrating your Plan to Actual Flight Data card added to Weather, Avionics & Your EFB as its fourth card (group now 2×2; not in New until it has some mileage, no animation; Wayne); og-image.png and og-image-es.png re-rendered (?v=7, thirteen apps); Spanish preview alt text fixed (was eleven). -->
 <!-- v1.40 (25-Nov-2026): Tracking Piston GA Accidents card added to Safety Stats beside GA Accident Stats (not in New, no animation; Wayne); og-image.png and og-image-es.png re-rendered (?v=6, twelve apps). -->

@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- Source for site/og-image.png (English) and site/og-image-es.png (open card.html#es). Control Panel v1.47, 10-Dec-2026 (Wayne): title + four Control Panel card graphics
+     (3-D airstrip, emergency-airstrip course over all of Baja, weather bars, accident funnel). Built by build_four.py. Render 1200x630 @1.5x. -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@700&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:radial-gradient(120% 90% at 10% 0%,#1f2a38 0%,#10141a 62%);color:#e7e4dc;font-family:"IBM Plex Sans";padding:34px 40px 36px;display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr);column-gap:24px;row-gap:22px}
+h1{font-weight:700;font-size:72px;line-height:1;letter-spacing:-.015em;grid-column:1/2}
+h1 em{font-style:normal;color:#f5a623}
+html[lang="es-MX"] h1{font-size:55px;white-space:nowrap;padding-top:9px}
+.t{min-height:0;min-width:0}
+.t svg{width:100%;height:100%;display:block}
+.mx{grid-column:1;grid-row:2}
+.em{grid-column:2;grid-row:1/4}
+.low{grid-column:1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:28px;min-height:0}
+.wx{padding:30px 46px 10px}
+</style></head><body>
+<h1 data-es="Apps <em>gratis</em> para pilotos"><em>Free</em> GA pilot apps</h1>
+<div class="t mx"><!--MX--></div>
+<div class="t em"><!--EM--></div>
+<div class="low"><div class="t wx"><!--WX--></div><div class="t fu"><!--FU--></div></div>
+<script>
+if (location.hash === '#es') { document.documentElement.lang = 'es-MX';
+  document.querySelectorAll('[data-es]').forEach(el => { el.innerHTML = el.getAttribute('data-es'); }); }
+</script>
+</body></html>

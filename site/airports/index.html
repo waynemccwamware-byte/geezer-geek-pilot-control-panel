@@ -116,7 +116,7 @@ body.embed .panel{margin-top:8px}
 .hnone{color:var(--text-muted);font-size:13px}
 @media (max-width:520px){#donut{width:180px;height:180px;margin:0 auto}}
 </style>
-<!-- GGP-FOOTER-CSS START v1.18 · 04-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-CSS START v1.19 · 10-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (function () {
   if (window.ggpLang) return;
@@ -339,7 +339,7 @@ body.embed .panel{margin-top:8px}
   </div>
   <p class="fine">Data: Wayne's ForeFlight logbook (departure, destination and airports in the Route field), simulator sessions left out; snapshot of 29-Nov-2026. Hours are logbook total time by aircraft type, for the years selected above, with subtypes combined (all 172s together, the T182 with the 182, SR22T with the SR22); tapping a type shows the airports flown in it. Names and coordinates from ForeFlight, or from the OurAirports database where ForeFlight's logbook lookup had none.</p>
 </div>
-<!-- GGP-FOOTER START v1.18 · 04-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER START v1.19 · 10-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
 <footer class="ggp-footer" data-ggp-all="off" data-ggp-fab="off" data-ggp-app="Airports Visited">
   <div class="ggp-back"><a href="https://geezer-geek-pilot-control-panel.netlify.app/" data-es="&larr; Volver a las apps de GeezerGeek Pilot">&larr; Back to GeezerGeek Pilot Apps</a></div>
   <div class="ggp-credit">Wayne McClelland, <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a></div>
@@ -617,7 +617,7 @@ if(qs.has('tour')){
 }catch(err){showErr(err)}
 })();
 </script>
-<!-- GGP-FOOTER-JS START v1.18 · 04-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-JS START v1.19 · 10-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (() => {
   if (window.__ggpFooter) return;
@@ -644,7 +644,8 @@ if(qs.has('tour')){
     if (!btn) return;
     ev.preventDefault();
     if (navigator.share) {
-      try { await navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL }); return; }
+      // v1.19: share sheet gets only title + link, so the message is just the preview card (Wayne, 10-Dec-2026); SHARE_TEXT stays for the email fallback
+      try { await navigator.share({ title: SHARE_TITLE, url: SHARE_URL }); return; }
       catch (err) { if (err && err.name === 'AbortError') return; /* else fall through */ }
     }
     try {

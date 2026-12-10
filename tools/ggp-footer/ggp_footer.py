@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = 'v1.18 · 04-Dec-2026'
+VERSION = 'v1.19 · 10-Dec-2026'
 
 CONTROL_PANEL_URL = 'https://geezer-geek-pilot-control-panel.netlify.app/'
 # v1.14: the Control Panel's /reference function serves the Reference Materials Doc as an inline PDF
@@ -355,7 +355,8 @@ JS = f'''<!-- GGP-FOOTER-JS START {VERSION} · shared footer script, App Convent
     if (!btn) return;
     ev.preventDefault();
     if (navigator.share) {{
-      try {{ await navigator.share({{ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL }}); return; }}
+      // v1.19: share sheet gets only title + link, so the message is just the preview card (Wayne, 10-Dec-2026); SHARE_TEXT stays for the email fallback
+      try {{ await navigator.share({{ title: SHARE_TITLE, url: SHARE_URL }}); return; }}
       catch (err) {{ if (err && err.name === 'AbortError') return; /* else fall through */ }}
     }}
     try {{
