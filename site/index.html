@@ -622,7 +622,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.48</span>
+        <span class="ver mono">v1.49</span>
       </div>
     </div>
     <div class="intro">
@@ -927,7 +927,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
 
       <section class="app-group g-plan" aria-labelledby="grp-plan">
         <h2 class="group-label" data-es="Planeación de tiempo, ruta y combustible" id="grp-plan">Time, Route &amp; Fuel Planning</h2>  <!-- v1.32: was Time & Fuel Planning (Wayne) -->
-        <div class="app-row">
+        <div class="app-row row-3">   <!-- v1.49: three cards (Fly the Route added) -->
           <a class="app-cell" href="https://days-flight-schedule.netlify.app/" data-es-aria-label="Abrir Day's Flight Schedule" aria-label="Open Day's Flight Schedule">
             <h3 class="app-name" data-es="Day's Flight Schedule<span class=&quot;en-only&quot;>solo en inglés</span>">Day's Flight Schedule</h3>
             <svg class="app-preview preview-strip" viewBox="-40 0 280 68" preserveAspectRatio="none" role="img" aria-label="Timeline of a flying day: depart home/hotel at KSBA wheels-up, stops at KSDM and MMSF, arrive home/hotel at MMLT, with calculated times above each">
@@ -965,6 +965,24 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
               <text x="150" y="47.5" font-family="monospace" font-size="9.5" fill="#8b93a1" text-anchor="middle">R&#8195;<tspan fill="#f5a623">6.0 gal</tspan></text>
             </svg>
             <p class="app-desc" data-es="Anota el combustible que tendrás al terminar el tramo actual y el mínimo que necesitas para el siguiente &mdash; alterno y reserva incluidos &mdash; y calcula cuánto cargar, en galones y litros, total y por lado.">Enter the fuel you'll have after the current leg and the minimum you need for the next &mdash; alternate and reserve included &mdash; and it works out how much to add, in gallons and liters, total and per side.</p>
+          </a>
+          <!-- v1.49 (10-Dec-2026): Fly the Route — thru 3D Airspace added here, static card (not in New yet; Wayne). Graphic: its vertical profile, the route climbing to cruise under a Class B shelf, through a Class C and down into the arrival -->
+          <a class="app-cell" href="https://fly-the-route.netlify.app/" data-es-aria-label="Abrir Fly the Route — thru 3D Airspace" aria-label="Open Fly the Route — thru 3D Airspace">
+            <h3 class="app-name" data-es="Fly the Route — thru 3D Airspace<span class=&quot;en-only&quot;>solo en inglés</span>">Fly the Route — thru 3D Airspace</h3>
+            <svg class="app-preview" viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="Vertical profile of a route: climb from the departure airport, cruise under a blue Class B shelf, close under its floor, then descend into a magenta Class C at the arrival">
+              <rect width="200" height="56" fill="#1b222c"/>
+              <rect x="98" y="6" width="58" height="17" fill="rgba(47,111,208,.22)" stroke="#4a8ae8" stroke-width="1"/>
+              <rect x="118" y="6" width="16" height="44" fill="rgba(47,111,208,.22)" stroke="#4a8ae8" stroke-width="1"/>
+              <rect x="6" y="30" width="22" height="20" fill="rgba(200,56,154,.2)" stroke="#e05ab4" stroke-width="1"/>
+              <rect x="170" y="30" width="24" height="20" fill="rgba(200,56,154,.2)" stroke="#e05ab4" stroke-width="1"/>
+              <path d="M0 50 L30 48 L44 43 L52 46 L66 40 L80 46 L96 44 L112 49 L200 50 L200 56 L0 56 Z" fill="#5a4630"/>
+              <polyline points="8,50 40,30 62,30 82,24.5 150,24.5 186,50" fill="none" stroke="#ffc72c" stroke-width="2"/>
+              <polyline points="82,24.5 120,24.5" fill="none" stroke="#ff2bd6" stroke-width="2.2"/>
+              <polyline points="120,24.5 150,24.5 186,50" fill="none" stroke="#29c5f6" stroke-width="2"/>
+              <circle cx="146" cy="24.5" r="2.4" fill="#ffb000"/>
+              <path d="M126 24.5 l-7 -4 l2 4 l-2 4 z" fill="#ffd200" stroke="#0b0f14" stroke-width=".6"/>
+            </svg>
+            <p class="app-desc" data-es="Escribe una ruta con sus altitudes y mírala contra el espacio aéreo Clase B, C y D y las áreas prohibidas y restringidas de la FAA: en un mapa, en un perfil vertical y en 3-D, donde puedes volarla &mdash; para ver dónde podrías entrar a un espacio aéreo o pasar cerca. También graba un video del vuelo.">Enter a route and its altitudes and see it against the FAA's Class B, C and D airspace and the Prohibited and Restricted areas &mdash; on a map, in a vertical profile and in 3-D, where you can fly it &mdash; to find where you might enter airspace or pass close. It can also record a video of the flight.</p>
           </a>
 
           </div>
@@ -1347,6 +1365,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
 </script>
 </body>
 </html>
+<!-- v1.49 (10-Dec-2026): Fly the Route — thru 3D Airspace card added to Time, Route & Fuel Planning as its third card (row-3; static card, not in New yet, no animation; Wayne); also in ggp-nav.js (after How Much Fuel to Add?), the open-counts page and the nightly service check. Link preview unchanged (it shows four graphics, no app count). -->
 <!-- v1.48 (10-Dec-2026): link preview gets a 12 s MP4 loop for iMessage (og:video, og-video.mp4 / og-video-es.mp4, ~160 KB): 3-D airstrip turns within the range that keeps the whole pattern in view, course redraws over Baja (Wayne). -->
 <!-- v1.47 (10-Dec-2026): new link-preview card (tools/og-card/card.html, built by build_card.py): title plus four of the card graphics, 3-D airstrip (frame with the whole pattern), emergency-airstrip course over all of Baja, weather bars, accident funnel (Wayne); og-image.png and og-image-es.png re-rendered (?v=8). Footer v1.19: the share sheet sends only the link and title, no extra text line (trial on the Control Panel first). -->
 <!-- v1.36 (24-Nov-2026): Mexican Airstrips card drops the robrc.net thanks (kept in the app); Emergency card ends "send the airstrip options to ForeFlight" (Wayne). -->

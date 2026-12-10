@@ -119,6 +119,8 @@ APPS = {
     'tracking-piston-ga-accidents': dict(file='site/index.html', label='Tracking Piston GA Accidents'),
     # 01-Dec-2026: new app, on the Control Panel from v1.41 in Weather, Avionics & Your EFB (not in SITES yet: English only)
     'calibrating-plan-to-actual': dict(file='site/index.html', label='Calibrating your Plan to Actual Flight Data'),
+    # 10-Dec-2026: new app, on the Control Panel from v1.49 in Time, Route & Fuel Planning (English only, not in SITES)
+    'fly-the-route': dict(file='site/index.html', label='Fly the Route — thru 3D Airspace'),
     'airports-visited': dict(repo='geezer-geek-pilot-control-panel', file='site/airports/index.html', label='Airports Visited',
                              credit_link=False, all_count=False, nav=False, fab=False),   # the page the credit links to
     # v1.4: open-counts page, linked from the Control Panel's "Opened N times" (Wayne, 02-Nov-2026)
