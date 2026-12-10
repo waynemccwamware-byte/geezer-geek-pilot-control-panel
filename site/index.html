@@ -969,18 +969,36 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
           <!-- v1.49 (10-Dec-2026): Fly the Route — thru 3D Airspace added here, static card (not in New yet; Wayne). Graphic: its vertical profile, the route climbing to cruise under a Class B shelf, through a Class C and down into the arrival -->
           <a class="app-cell" href="https://fly-the-route.netlify.app/" data-es-aria-label="Abrir Fly the Route — thru 3D Airspace" aria-label="Open Fly the Route — thru 3D Airspace">
             <h3 class="app-name" data-es="Fly the Route — thru 3D Airspace<span class=&quot;en-only&quot;>solo en inglés</span>">Fly the Route — thru 3D Airspace</h3>
-            <svg class="app-preview" viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="Vertical profile of a route: climb from the departure airport, cruise under a blue Class B shelf, close under its floor, then descend into a magenta Class C at the arrival">
+            <svg class="app-preview" viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="Stylized 3-D view: the route climbs from the departure into a see-through blue Class B shelf, its edges outlined red because the aircraft is inside it, then descends to a magenta Class C at the arrival">
               <rect width="200" height="56" fill="#1b222c"/>
-              <rect x="98" y="6" width="58" height="17" fill="rgba(47,111,208,.22)" stroke="#4a8ae8" stroke-width="1"/>
-              <rect x="118" y="6" width="16" height="44" fill="rgba(47,111,208,.22)" stroke="#4a8ae8" stroke-width="1"/>
-              <rect x="6" y="30" width="22" height="20" fill="rgba(200,56,154,.2)" stroke="#e05ab4" stroke-width="1"/>
-              <rect x="170" y="30" width="24" height="20" fill="rgba(200,56,154,.2)" stroke="#e05ab4" stroke-width="1"/>
-              <path d="M0 50 L30 48 L44 43 L52 46 L66 40 L80 46 L96 44 L112 49 L200 50 L200 56 L0 56 Z" fill="#5a4630"/>
-              <polyline points="8,50 40,30 62,30 82,24.5 150,24.5 186,50" fill="none" stroke="#ffc72c" stroke-width="2"/>
-              <polyline points="82,24.5 120,24.5" fill="none" stroke="#ff2bd6" stroke-width="2.2"/>
-              <polyline points="120,24.5 150,24.5 186,50" fill="none" stroke="#29c5f6" stroke-width="2"/>
-              <circle cx="146" cy="24.5" r="2.4" fill="#ffb000"/>
-              <path d="M126 24.5 l-7 -4 l2 4 l-2 4 z" fill="#ffd200" stroke="#0b0f14" stroke-width=".6"/>
+              <!-- v1.49 (Wayne): stylized 3-D; ground in perspective, Class B shelf with red edges (the aircraft is inside), Class C at the arrival -->
+              <polygon points="6,52 156,52 196,38 46,38" fill="#3a3226"/>
+              <polyline points="18,52 40,45 52,47 70,41 86,44 100,39" fill="none" stroke="#5a4630" stroke-width="1.2"/>
+              <g stroke="rgba(255,255,255,.06)" stroke-width=".5"><line x1="56" y1="52" x2="96" y2="38"/><line x1="106" y1="52" x2="146" y2="38"/><line x1="26" y1="45" x2="176" y2="45"/></g>
+              <!-- Class C at the arrival: a short cylinder -->
+              <ellipse cx="170" cy="44" rx="15" ry="4" fill="rgba(200,56,154,.18)" stroke="#e05ab4" stroke-width=".8"/>
+              <path d="M155 44 L155 33 M185 44 L185 33" stroke="#e05ab4" stroke-width=".8"/>
+              <ellipse cx="170" cy="33" rx="15" ry="4" fill="rgba(200,56,154,.22)" stroke="#e05ab4" stroke-width=".8"/>
+              <!-- Class B shelf: floor, back and side walls, top -->
+              <polygon points="66,31 122,31 142,24 86,24" fill="rgba(47,111,208,.16)"/>
+              <polygon points="86,24 142,24 142,10 86,10" fill="rgba(47,111,208,.2)"/>
+              <polygon points="122,31 142,24 142,10 122,17" fill="rgba(47,111,208,.28)"/>
+              <polygon points="66,31 122,31 122,17 66,17" fill="rgba(47,111,208,.22)"/>
+              <polygon points="66,17 122,17 142,10 86,10" fill="rgba(47,111,208,.3)"/>
+              <!-- route: flown amber, active leg magenta, ahead cyan -->
+              <polyline points="14,51 44,34 78,24" fill="none" stroke="#ffc72c" stroke-width="1.8" stroke-linecap="round"/>
+              <polyline points="78,24 104,23" fill="none" stroke="#ff2bd6" stroke-width="2" stroke-linecap="round"/>
+              <polyline points="104,23 150,22 170,38" fill="none" stroke="#29c5f6" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="102" y1="25" x2="102" y2="44" stroke="#fff" stroke-width=".6" stroke-dasharray="1.5 1.2" opacity=".8"/>
+              <!-- the Class B edges, red: inside -->
+              <g fill="none" stroke="#ff3030" stroke-width="1.3" stroke-linejoin="round">
+                <polygon points="66,31 122,31 142,24 86,24" stroke-dasharray="0" opacity=".55"/>
+                <polygon points="66,17 122,17 142,10 86,10"/>
+                <polyline points="66,31 66,17"/><polyline points="122,31 122,17"/><polyline points="142,24 142,10"/>
+                <polyline points="66,31 122,31 142,24"/>
+              </g>
+              <!-- aircraft -->
+              <path d="M108 23 l-9 -4.5 l2.5 4.5 l-2.5 4.5 z" fill="#ffd200" stroke="#0b0f14" stroke-width=".7"/>
             </svg>
             <p class="app-desc" data-es="Escribe una ruta con sus altitudes y mírala contra el espacio aéreo Clase B, C y D y las áreas prohibidas y restringidas de la FAA: en un mapa, en un perfil vertical y en 3-D, donde puedes volarla &mdash; para ver dónde podrías entrar a un espacio aéreo o pasar cerca. También graba un video del vuelo.">Enter a route and its altitudes and see it against the FAA's Class B, C and D airspace and the Prohibited and Restricted areas &mdash; on a map, in a vertical profile and in 3-D, where you can fly it &mdash; to find where you might enter airspace or pass close. It can also record a video of the flight.</p>
           </a>
