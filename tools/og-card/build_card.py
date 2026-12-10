@@ -26,7 +26,14 @@ def bake(svg, k):
         attrs = re.sub(rf'\b{name}="[^"]*"', f'{name}="{v}"', attrs)
         return f'<{tag}{attrs}>'
     return re.sub(r'<(\w+)([^>]*)><animate attributeName="(\w+)" dur="[\d.]+s" repeatCount="indefinite" values="([^"]+)"/>', one, svg)
+LO, HI, DUR = 12, 30, 12.0   # v1.48: turn limited to frames 12-30 (12 -> 21 -> 30 = 12) so the whole pattern stays in view; 12 s like the course
+def limit(svg):
+    def one(m):
+        vals = m.group(2).split(';')[LO:HI + 1]
+        return f'<animate attributeName="{m.group(1)}" dur="{DUR}s" repeatCount="indefinite" values="{";".join(vals)}"/>'
+    return re.sub(r'<animate attributeName="(\w+)" dur="[\d.]+s" repeatCount="indefinite" values="([^"]+)"/>', one, svg)
 if FRAME >= 0: mx = bake(mx, FRAME)
+else: mx = limit(mx)
 mx = retag(mx, '28 16 368 88')
 em = subprocess.run(['python3', str(HERE / 'em_map.py'), sys.argv[1]], capture_output=True, text=True, check=True).stdout.strip()
 em = em.replace('<svg ', '<svg data-t="0" ', 1)

@@ -7,6 +7,7 @@ const SWAPS = [
   ['content="GeezerGeek Pilot Apps: free tools for GA pilots"', 'content="Apps de GeezerGeek Pilot: herramientas gratis para pilotos"'],
   ['content="Weather, planning, ATC practice and safety. Free, no signup, nothing to install."', 'content="Meteorología, planeación, práctica de ATC y seguridad. Gratis, sin registro y sin nada que instalar."'],
   ['/og-image.png?', '/og-image-es.png?'],
+  ['/og-video.mp4?', '/og-video-es.mp4?'],   // v1.48: iMessage loop
   ['content="GeezerGeek Pilot Apps: free GA pilot apps, shown by a 3-D airstrip view, an emergency-airstrip route over Baja, weather odds and an accident-rate funnel"', 'content="Apps de GeezerGeek Pilot: apps gratis para pilotos, con una vista 3-D de una pista, una ruta de pistas de emergencia sobre Baja, probabilidades del clima y un embudo de tasas de accidentes"'],   // v1.47: new four-graphic card
 ];
 

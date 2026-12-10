@@ -12,3 +12,9 @@ land = `baja-land.geojson`, Natural Earth 50 m, public domain), the weather bars
 
 Render at 1200×630, device scale 1.5 (IBM Plex Sans 700), then bump `?v=` on og:image in `site/index.html`.
 `card-tiles-v7.html` is the previous card (tile list, v1.41).
+
+## iMessage loop (v1.48)
+
+`python3 build_card.py ../../site/index.html anim.html -1` keeps the graphics animated (3-D turn limited to frames 12-30 so the
+whole pattern stays in view; both loops 12 s), then `python3 render_video.py anim.html ../../site/og-video.mp4` (and `... og-video-es.mp4 es`).
+Bump `?v=` on og:video. Only iMessage plays it; other apps use og-image.png.
