@@ -37,6 +37,7 @@ APPS = {   # Tally key -> live site
     'atc-chair-fly-trainer': 'https://atc-chair-fly-trainer.netlify.app/',
     'days-flight-schedule': 'https://days-flight-schedule.netlify.app/',
     'fuel-to-add': 'https://fuel-to-add.netlify.app/',
+    'fly-the-route': 'https://fly-the-route.netlify.app/',   # 10-Dec-2026
 }
 COUNTERS = list(APPS) + ['ggp-all']   # ggp-all: shared counter, its visitor = unique visitors across all apps
 # 25-Nov-2026 (footer v1.15): ggp-es = page opens in Spanish across the apps (visitor = Spanish users);
@@ -50,6 +51,16 @@ UPSTREAMS = [
      'https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh-station-list.csv'),
     ('jsPDF on jsDelivr (Day\'s Flight Schedule PDF)', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'),
     ('Chart.js on cdnjs (Weather charts)', 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js'),
+    # 10-Dec-2026: Fly the Route — thru 3D Airspace
+    ('FAA ADDS Class airspace layer (Fly the Route)',
+     'https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/Class_Airspace/FeatureServer/0?f=json'),
+    ('FAA ADDS Special Use Airspace layer (Fly the Route)',
+     'https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/Special_Use_Airspace/FeatureServer/0?f=json'),
+    ('FEMA USA Structures buildings layer (Fly the Route)',
+     'https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/USA_Structures_View/FeatureServer/0?f=json'),
+    ('Esri World Imagery tile (Fly the Route, Mexican Airstrips 3-D)',
+     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/10/408/176'),
+    ('three.js r128 on jsDelivr (Fly the Route, Mexican Airstrips 3-D)', 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'),
 ]
 
 
