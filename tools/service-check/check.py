@@ -190,6 +190,18 @@ def main(argv):
         status, _ = get(meta['source'], ranged=True)
         add('Outside sources', 'FAA NASR frequency file, current cycle (Clearance Delivery)', status in (200, 206), f'HTTP {status}')
 
+    # 11-Dec-2026: Fly the Route v0.94 reads VFR waypoints (and fixes ADDS lacks) from the FAA's NASR FIX data via its own
+    # function, which downloads the cycle's FIX zip once and keeps the table in Netlify Blobs
+    status, d = get_json('https://fly-the-route.netlify.app/.netlify/functions/nasrfix?ids=VPLSR')
+    ok = bool(d) and any(f.get('id') == 'VPLSR' for f in d.get('fixes') or [])
+    add('App functions', 'Fly the Route (nasrfix: VFR waypoint VPLSR from FAA NASR)', ok,
+        f"found, cycle {((d or {}).get('cycle') or {}).get('effective')}" if ok else f"HTTP {status}, {(d or {}).get('error') or 'VPLSR not found'}")
+    status, m = get_json('https://fly-the-route.netlify.app/.netlify/functions/nasrfix?action=meta')
+    src = ((m or {}).get('meta') or {}).get('source')
+    if src:
+        status, _ = get(src, ranged=True)
+        add('Outside sources', 'FAA NASR FIX file, current cycle (Fly the Route)', status in (200, 206), f'HTTP {status}')
+
     # 4. outside sources
     for name, url in UPSTREAMS:
         status, _ = get(url, ranged=True)
