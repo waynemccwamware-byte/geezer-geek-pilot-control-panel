@@ -63,6 +63,8 @@ UPSTREAMS = [
     ('three.js r128 on jsDelivr (Fly the Route, Mexican Airstrips 3-D)', 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'),
     # 10-Dec-2026: Fly the Route v0.78 reads openAIP's daily Canada files (airspace, airports, navaids) through its own function
     ('openAIP daily export files (Fly the Route, Canada)', 'https://storage.openaip.net/openaip-system-exports/?list-type=2&prefix=ca_asp'),
+    # 10-Dec-2026: Mexican Airstrips v1.42 3-D buildings (msbld.js); OpenStreetMap's main API was already in use by osm.js
+    ('Microsoft Global ML Building Footprints index (Mexican Airstrips 3-D)', 'https://bfppub.blob.core.windows.net/%24web/2026-08-13/dataset-links.csv'),
 ]
 
 
