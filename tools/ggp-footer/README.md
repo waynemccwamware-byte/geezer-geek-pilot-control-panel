@@ -41,6 +41,9 @@ What the blocks do:
   `data-ggp-fab-avoid` (Clearance Delivery's Push to talk). Its email = the pill's subject plus one context line (app, `.ver`,
   device, OS, browser, window size). The footer carries `data-ggp-app` (the label) and, with `fab=False`, `data-ggp-fab="off"`
   (stats page, airports map). The pill's email is unchanged (subject only).
+- v1.20 (11-Dec-2026): the floating Feedback button no longer bobs on iPhone: its lift above map controls / `data-ggp-fab-avoid`
+  is worked out without clearing the transform first, and set only when it changes (v1.19 re-set it every 0.7 s and Safari
+  animated each reset). Rolled out to Fly the Route first.
 - The Control Panel maps the footer's colors to its light/dark tokens with one rule in its own CSS
   (`body .ggp-footer { --ggp-amber: var(--amber); … }`).
 

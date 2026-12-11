@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = 'v1.19 · 10-Dec-2026'
+VERSION = 'v1.20 · 11-Dec-2026'
 
 CONTROL_PANEL_URL = 'https://geezer-geek-pilot-control-panel.netlify.app/'
 # v1.14: the Control Panel's /reference function serves the Reference Materials Doc as an inline PDF
@@ -428,7 +428,7 @@ JS = f'''<!-- GGP-FOOTER-JS START {VERSION} · shared footer script, App Convent
     x.setAttribute('aria-label', x.title);
     document.body.appendChild(wrap);
     const seen = new Set();
-    let raf = 0;
+    let raf = 0, curLift = 0;
     const soon = () => {{ if (!raf) raf = requestAnimationFrame(() => {{ raf = 0; update(); }}); }};
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => {{
       es.forEach((e) => {{ if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }}); soon();
@@ -447,15 +447,19 @@ JS = f'''<!-- GGP-FOOTER-JS START {VERSION} · shared footer script, App Convent
       const off = [...seen].some((b) => b.isConnected && b.offsetParent) || covered();
       wrap.classList.toggle('off', off);
       if (off) {{ const n = wrap.querySelector('.ggp-fab-note'); if (n) n.remove(); }}
-      wrap.style.transform = '';
-      if (off) return;
-      const r = fab.getBoundingClientRect();
+      // v1.20 (Wayne, iPhone: the button bobbed up and down every second over Fly the Route's 3-D bar): the lift is worked out from
+      // where the button sits without it (its rectangle less the current translate) and set only when it changes; v1.19 cleared
+      // it and set it again on every check, and the .2 s transform transition made Safari animate down and back up each time
+      if (off) {{ if (curLift) {{ curLift = 0; wrap.style.transform = ''; }} return; }}
+      let ty = 0; try {{ ty = new DOMMatrixReadOnly(getComputedStyle(wrap).transform).m42 || 0; }} catch (e) {{ /* no transform */ }}
+      const q = fab.getBoundingClientRect(), r = {{ left: q.left, right: q.right, top: q.top - ty, bottom: q.bottom - ty }};
       let lift = 0;
       document.querySelectorAll('.leaflet-control, .maplibregl-ctrl, [data-ggp-fab-avoid]').forEach((c) => {{
         const b = c.getBoundingClientRect();
         if (b.width && b.height && b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom) lift = Math.max(lift, r.bottom - b.top + 8);
       }});
-      if (lift) wrap.style.transform = 'translateY(-' + Math.round(lift) + 'px)';
+      lift = Math.round(lift);
+      if (lift !== curLift) {{ curLift = lift; wrap.style.transform = lift ? 'translateY(-' + lift + 'px)' : ''; }}
     }}
     addEventListener('scroll', soon, {{ passive: true }});
     addEventListener('resize', soon);
