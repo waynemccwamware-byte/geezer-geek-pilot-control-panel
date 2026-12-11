@@ -61,6 +61,8 @@ UPSTREAMS = [
     ('Esri World Imagery tile (Fly the Route, Mexican Airstrips 3-D)',
      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/10/408/176'),
     ('three.js r128 on jsDelivr (Fly the Route, Mexican Airstrips 3-D)', 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'),
+    # 10-Dec-2026: Fly the Route v0.78 reads openAIP's daily Canada files (airspace, airports, navaids) through its own function
+    ('openAIP daily export files (Fly the Route, Canada)', 'https://storage.openaip.net/openaip-system-exports/?list-type=2&prefix=ca_asp'),
 ]
 
 
