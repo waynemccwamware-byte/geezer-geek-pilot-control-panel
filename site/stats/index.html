@@ -100,7 +100,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
 <script>
 (function () {
   if (window.ggpLang) return;
-  var KEY = 'ggp-lang', I18N = false, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents'];
+  var KEY = 'ggp-lang', I18N = false, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents','fly-the-route','fly-the-approach-at-any-airport'];
   var q = null, saved = null, lang, explicit = false;
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
   try { saved = localStorage.getItem(KEY); } catch (e) {}
@@ -360,6 +360,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
     { name: 'Calibrating your Plan to Actual Flight Data', url: 'https://calibrating-plan-to-actual.netlify.app/', g: 'g-wx', key: 'calibrating-plan-to-actual', since: '01-Dec-2026' },   // v1.41
     { name: 'Planning Emergency Airstrips in Mexico', url: 'https://emergency-airstrips-mexico.netlify.app/', g: 'g-plan', key: 'emergency-airstrips-mexico', since: '23-Nov-2026' },   // v1.5
     { name: 'Fly the Route — thru 3D Airspace', url: 'https://fly-the-route.netlify.app/', g: 'g-plan', key: 'fly-the-route', since: '10-Dec-2026' },   // 10-Dec-2026
+    { name: 'Fly the Approach — at any Airport*', url: 'https://fly-the-approach-at-any-airport.netlify.app/', g: 'g-plan', key: 'fly-the-approach-at-any-airport', since: '12-Dec-2026' },   // 12-Dec-2026
   ];
 
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -472,6 +473,8 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
     ['fuel-to-add', 'How Much Fuel to Add?', '#3fa7a0'],
     ['airfield-kml-builder', 'Mexican Airstrips for your EFB and Sim', '#3fa7a0'],
     ['emergency-airstrips-mexico', 'Planning Emergency Airstrips in Mexico', '#3fa7a0'],   // v1.10: was missing here
+    ['fly-the-route', 'Fly the Route — thru 3D Airspace', '#3fa7a0'],   // 12-Dec-2026: was missing here
+    ['fly-the-approach-at-any-airport', 'Fly the Approach — at any Airport*', '#3fa7a0'],   // 12-Dec-2026
   ];
   // v1.10: email subscribers to Tracking Piston GA Accidents' pings. A level (count at each nightly reading), not a
   // daily increase, so Opens / New visitors don't apply to it. History key written by the daily service check.
