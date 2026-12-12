@@ -80,7 +80,7 @@ for _, q in sorted(walls, key=lambda w: -w[0]):
     o.append(f'<polygon points="{pts(q)}" fill="rgba(70,125,230,.16)"/>')
 
 # ---------- v1.51: animated layer ----------
-DUR, HOLD = 12.0, 6
+DUR, HOLD = 12.0, 0
 def inside(lon, lat):
     c = False; n = len(SHELF)
     for i in range(n):
@@ -89,14 +89,26 @@ def inside(lon, lat):
     return c
 def lerp(a, b, u): return tuple(a[i] + (b[i] - a[i]) * u for i in range(3))
 SMO, SLI = ROUTE[1], ROUTE[2]
-EXIT = lerp(SMO, SLI, 0.42)                 # past the shelf's south edge, below its floor
+EXIT = lerp(SMO, SLI, 0.36)                 # past the shelf's south edge, below its floor
 VNYS = lerp(ROUTE[0], SMO, 0.05)            # just south of Van Nuys, outside the shelf (north of it)
-def leg(a, b, n): return [lerp(a, b, k / n) for k in range(n)]
-# frames: hold inside (the still) -> on to SMO -> descend out the bottom/south -> (fade) -> from Van Nuys back in
-seg = [AC] * HOLD + leg(AC, SMO, 6) + leg(SMO, EXIT, 16) + leg(VNYS, AC, 16)
-N = len(seg)
-vis = ['1'] * (HOLD + 6 + 14) + ['0', '0'] + ['0'] + ['1'] * 15
-assert len(vis) == N, (len(vis), N)
+# v1.51b (Wayne): constant speed, no pause, and the dot always on the drawn course line. The path is the route itself
+# (VNY -> SMO -> toward SLI), sampled at equal distances; the loop starts where the v1.50 aircraft was (on the line, lat 34.07).
+u_ac = (LAT0 - ROUTE[0][1]) / (SMO[1] - ROUTE[0][1]); ACL = lerp(ROUTE[0], SMO, u_ac)
+legs = [(VNYS, SMO), (SMO, EXIT)]
+def hd(a, b): (x1, y1), (x2, y2) = xy(a[0], a[1]), xy(b[0], b[1]); return math.hypot(x2 - x1, y2 - y1)
+Ls = [hd(a, b) for a, b in legs]; L = sum(Ls)
+def at(sv):
+    for (a, b), l in zip(legs, Ls):
+        if sv <= l: return lerp(a, b, sv / l)
+        sv -= l
+    return legs[-1][1]
+N = 60; s0 = hd(VNYS, ACL)
+svals = [(s0 + k * L / N) % L for k in range(N + 1)]
+seg = [at(v) for v in svals]
+# hide the dot over the jump from the end of the path back to Van Nuys (the two frames either side of the wrap)
+vis = ['1'] * (N + 1)
+for k in range(1, N + 1):
+    if svals[k] < svals[k - 1]: vis[k - 1] = vis[k] = '0'
 inn = [inside(p[0], p[1]) and 5000 <= p[2] <= 10000 for p in seg]
 def V(vals): return ';'.join(vals)
 def an(attr, vals, mode=''): return f'<animate attributeName="{attr}" dur="{DUR}s" repeatCount="indefinite"{mode} values="{V(vals)}"/>'
@@ -125,7 +137,6 @@ o.append('</g></g>')
 # aircraft per frame
 def heading(k):
     a, b = seg[max(0, k - 1)], seg[min(N - 1, k + 1)]
-    if seg[k] == AC and k < HOLD: a, b = ROUTE[0], SMO
     (x1, y1), (x2, y2) = xy(a[0], a[1]), xy(b[0], b[1]); return math.atan2(x2 - x1, y2 - y1)
 k_ = 2.8
 def shape(p, hdg):
@@ -145,7 +156,7 @@ XS = [f'{a[0]:.1f}' for a in acs]; YS = [f'{a[1]:.1f}' for a in acs]
 o.append(f'<circle r="7.5" cx="{XS[0]}" cy="{YS[0]}" fill="#ffd200" fill-opacity="0.65">{an("cx", XS)}{an("cy", YS)}<animate attributeName="r" dur="1.1s" repeatCount="indefinite" values="5.5;10.5;5.5"/></circle>')
 o.append(f'<circle r="3.6" cx="{XS[0]}" cy="{YS[0]}" fill="#ffffff" stroke="#10141a" stroke-width="0.8">{an("cx", XS)}{an("cy", YS)}</circle>')
 # altitude tag following the aircraft; the number changes in 100 ft steps
-tx = [f'{a[0] + 10:.1f}' for a in acs]; ty = [f'{a[1] - 26:.1f}' for a in acs]
+tx = [f'{a[0] + 10:.1f}' if a[0] < 320 else f'{a[0] - 66:.1f}' for a in acs]; ty = [f'{a[1] - 26:.1f}' for a in acs]
 alts = [f"{int(round(p[2] / 100) * 100):,}'" for p in seg]
 o.append(f'<g transform="translate({tx[0]} {ty[0]})"><animateTransform attributeName="transform" type="translate" dur="{DUR}s" repeatCount="indefinite" values="{V([f"{a} {b}" for a, b in zip(tx, ty)])}"/>')
 o.append('<rect x="0" y="0" width="56" height="20" rx="3.5" fill="#111821" fill-opacity=".92" stroke="#ff3a3a" stroke-width="1">' + an('stroke-opacity', ['1' if i else '0' for i in inn], DISC) + '</rect>')
