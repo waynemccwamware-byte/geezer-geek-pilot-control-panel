@@ -22,6 +22,8 @@
   var CP = 'https://geezer-geek-pilot-control-panel.netlify.app/';
   var APPS = [
     // [netlify site name, English name, Spanish name (only where the app has a Spanish UI)]
+    ['fly-the-route', 'Fly the Route — thru 3D Airspace'],   // 10-Dec-2026; in New from 12-Dec-2026 (Control Panel v1.51)
+    ['fly-the-approach-at-any-airport', 'Fly the Approach — at any Airport*', 'Volar la aproximación: en cualquier aeropuerto*'],   // 12-Dec-2026 (Control Panel v1.51)
     ['airfield-kml-builder', 'Mexican Airstrips for your EFB and Sim', 'Pistas mexicanas para tu EFB y simulador'],
     ['emergency-airstrips-mexico', 'Planning Emergency Airstrips in Mexico', 'Planeación de pistas de emergencia en México'],
     ['piston-ga-stats', 'GA Accident Stats'],
@@ -34,7 +36,6 @@
     ['clearance-delivery', 'Clearance Delivery Trainer'],
     ['atc-chair-fly-trainer', 'ATC Chair-Fly Trainer'],
     ['days-flight-schedule', "Day's Flight Schedule"],
-    ['fly-the-route', 'Fly the Route — thru 3D Airspace'],   // 10-Dec-2026 (Control Panel v1.49)
     ['fuel-to-add', 'How Much Fuel to Add?'],
   ];
 

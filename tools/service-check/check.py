@@ -38,6 +38,7 @@ APPS = {   # Tally key -> live site
     'days-flight-schedule': 'https://days-flight-schedule.netlify.app/',
     'fuel-to-add': 'https://fuel-to-add.netlify.app/',
     'fly-the-route': 'https://fly-the-route.netlify.app/',   # 10-Dec-2026
+    'fly-the-approach-at-any-airport': 'https://fly-the-approach-at-any-airport.netlify.app/',   # 12-Dec-2026
 }
 COUNTERS = list(APPS) + ['ggp-all']   # ggp-all: shared counter, its visitor = unique visitors across all apps
 # 25-Nov-2026 (footer v1.15): ggp-es = page opens in Spanish across the apps (visitor = Spanish users);
@@ -201,6 +202,15 @@ def main(argv):
     if src:
         status, _ = get(src, ranged=True)
         add('Outside sources', 'FAA NASR FIX file, current cycle (Fly the Route)', status in (200, 206), f'HTTP {status}')
+
+    # 12-Dec-2026: Fly the Approach — airport lookup (OurAirports, apt2) and FAA NASR APT (nasrapt, Netlify Blobs)
+    status, d = get_json('https://fly-the-approach-at-any-airport.netlify.app/.netlify/functions/apt2?id=KSBA')
+    ok = bool(d) and (d.get('airport') or {}).get('ident') == 'KSBA'
+    add('App functions', 'Fly the Approach (apt2: KSBA from OurAirports)', ok, 'found' if ok else f"HTTP {status}, {(d or {}).get('error') or 'wrong or no airport'}")
+    status, d = get_json('https://fly-the-approach-at-any-airport.netlify.app/.netlify/functions/nasrapt?id=SBA')
+    ok = bool(d) and bool(d.get('found'))
+    add('App functions', 'Fly the Approach (nasrapt: SBA from FAA NASR APT)', ok,
+        f"found, cycle {((d or {}).get('cycle') or {}).get('effective')}" if ok else f"HTTP {status}, {(d or {}).get('error') or 'SBA not found'}")
 
     # 4. outside sources
     for name, url in UPSTREAMS:
