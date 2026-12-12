@@ -41,7 +41,7 @@ def p3(lon, lat, ft): x, y = xy(lon, lat); return P((x, y, z(ft)))
 def pts(L): return ' '.join(f'{a:.1f},{b:.1f}' for a, b, *_ in L)
 
 o = []
-o.append(f'<svg class="app-preview preview-wide" viewBox="0 0 {W} {H}" role="img" aria-label="Animated: the real Los Angeles Class B shelf from 5,000 to 10,000 feet north of Santa Monica at a gentle 3-D angle; the yellow aircraft flies the route from Van Nuys toward Santa Monica at 5,500 feet, the shelf edges turn red while it is inside, and it descends below the shelf floor heading southeast, the edges turning blue again">')
+o.append(f'<svg class="app-preview preview-wide" viewBox="0 0 {W} {H}" role="img" aria-label="Animated: the real Los Angeles Class B shelf from 5,000 to 10,000 feet north of Santa Monica at a gentle 3-D angle; a pulsing dot flies the route from Van Nuys toward Santa Monica at 5,500 feet, the cyan shelf edges turn red and pulse while it is inside, and it descends below the shelf floor heading southeast, the edges turning cyan again">')
 o.append('<defs><linearGradient id="ftrSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#22324a"/></linearGradient>'
          '<linearGradient id="ftrGnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f2c20"/><stop offset="1" stop-color="#3a3626"/></linearGradient></defs>')
 # horizon
@@ -108,12 +108,20 @@ o.append(f'<polyline points="{pts(rp[:2])}" fill="none" stroke="#ffc72c" stroke-
 o.append(f'<polyline points="{pts(rp[1:3])}" fill="none" stroke="#ff2bd6" stroke-width="2.4" stroke-linecap="round"/>')
 o.append(f'<polyline points="{pts(rp[2:])}" fill="none" stroke="#29c5f6" stroke-width="2" stroke-linecap="round" opacity=".85"/>')
 o.append(f'<polygon points="{pts(top)}" fill="rgba(70,125,230,.26)"/>')
-col = ['#ff3a3a' if i else '#6fa3f0' for i in inn]
+col = ['#ff3a3a' if i else '#33d1ff' for i in inn]
+pul = ['1' if i else '0' for i in inn]
+# cyan edges outside; red edges (pulsing) while the aircraft is inside
 o.append('<g fill="none" stroke-linejoin="round" stroke="#ff3a3a">' + an('stroke', col, DISC))
-o.append(f'<polygon points="{pts(top)}" stroke-width="2.2"/>')
-o.append(f'<polygon points="{pts(bot)}" stroke-width="1.5" opacity=".7"/>')
-for i in range(n): o.append(f'<line x1="{bot[i][0]:.1f}" y1="{bot[i][1]:.1f}" x2="{top[i][0]:.1f}" y2="{top[i][1]:.1f}" stroke-width="1.2" opacity=".75"/>')
+edges = [f'<polygon points="{pts(top)}" stroke-width="1.1"/>', f'<polygon points="{pts(bot)}" stroke-width="0.8" opacity=".7"/>'] + \
+        [f'<line x1="{bot[i][0]:.1f}" y1="{bot[i][1]:.1f}" x2="{top[i][0]:.1f}" y2="{top[i][1]:.1f}" stroke-width="0.7" opacity=".75"/>' for i in range(n)]
+o += edges
 o.append('</g>')
+# a pulsing red glow over the same edges, shown only while inside
+o.append('<g fill="none" stroke-linejoin="round" stroke="#ff3a3a" opacity="0">' + an('opacity', pul, DISC))
+o.append('<g><animate attributeName="opacity" dur="0.9s" repeatCount="indefinite" values="0.15;0.85;0.15"/>')
+o.append(f'<polygon points="{pts(top)}" stroke-width="3.2"/><polygon points="{pts(bot)}" stroke-width="2.4" opacity=".7"/>')
+o += [f'<line x1="{bot[i][0]:.1f}" y1="{bot[i][1]:.1f}" x2="{top[i][0]:.1f}" y2="{top[i][1]:.1f}" stroke-width="2" opacity=".75"/>' for i in range(n)]
+o.append('</g></g>')
 # aircraft per frame
 def heading(k):
     a, b = seg[max(0, k - 1)], seg[min(N - 1, k + 1)]
@@ -133,11 +141,11 @@ o.append('<g>' + an('opacity', vis, DISC))
 acs = [p3(*p) for p in seg]; gs = [p3(p[0], p[1], 0) for p in seg]
 o.append(f'<line x1="{acs[0][0]:.1f}" y1="{acs[0][1]:.1f}" x2="{gs[0][0]:.1f}" y2="{gs[0][1]:.1f}" stroke="#fff" stroke-width=".7" stroke-dasharray="1.6 1.3" opacity=".85">'
          + an('x1', [f'{a[0]:.1f}' for a in acs]) + an('y1', [f'{a[1]:.1f}' for a in acs]) + an('x2', [f'{g[0]:.1f}' for g in gs]) + an('y2', [f'{g[1]:.1f}' for g in gs]) + '</line>')
-for j in (1, 2, 0, 3):   # wing, tail, fuselage, fin
-    vals = [pts(sh[j]) for sh in shapes]
-    o.append(f'<polygon points="{vals[0]}" fill="#ffd200" stroke="#5a4200" stroke-width=".5" stroke-linejoin="round">{an("points", vals)}</polygon>')
+XS = [f'{a[0]:.1f}' for a in acs]; YS = [f'{a[1]:.1f}' for a in acs]
+o.append(f'<circle r="7.5" cx="{XS[0]}" cy="{YS[0]}" fill="#ffd200" fill-opacity="0.65">{an("cx", XS)}{an("cy", YS)}<animate attributeName="r" dur="1.1s" repeatCount="indefinite" values="5.5;10.5;5.5"/></circle>')
+o.append(f'<circle r="3.6" cx="{XS[0]}" cy="{YS[0]}" fill="#ffffff" stroke="#10141a" stroke-width="0.8">{an("cx", XS)}{an("cy", YS)}</circle>')
 # altitude tag following the aircraft; the number changes in 100 ft steps
-tx = [f'{a[0] + 13:.1f}' for a in acs]; ty = [f'{a[1] - 27:.1f}' for a in acs]
+tx = [f'{a[0] + 10:.1f}' for a in acs]; ty = [f'{a[1] - 26:.1f}' for a in acs]
 alts = [f"{int(round(p[2] / 100) * 100):,}'" for p in seg]
 o.append(f'<g transform="translate({tx[0]} {ty[0]})"><animateTransform attributeName="transform" type="translate" dur="{DUR}s" repeatCount="indefinite" values="{V([f"{a} {b}" for a, b in zip(tx, ty)])}"/>')
 o.append('<rect x="0" y="0" width="56" height="20" rx="3.5" fill="#111821" fill-opacity=".92" stroke="#ff3a3a" stroke-width="1">' + an('stroke-opacity', ['1' if i else '0' for i in inn], DISC) + '</rect>')
