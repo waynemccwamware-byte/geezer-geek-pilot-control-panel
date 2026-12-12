@@ -64,9 +64,10 @@ for base, amp, step, col, sd in ((24, 18, 8, '#3a3124', 3), (31, 11, 6, '#463b29
         line = lambda x: base - amp * 0.62 + 1.2 * math.sin(x / 9 + 1)
         cap = [(x, min(y, line(x))) for x, y in r] + [(x, line(x)) for x, y in reversed(r)]
         cp = ' '.join(f'{x:.0f},{y:.1f}' for x, y in cap)
-        o.append('<defs><filter id="ftrSnowGlow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>')
-        o.append(f'<polygon points="{cp}" fill="#ffffff" filter="url(#ftrSnowGlow)" opacity=".2"><animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" values=".15;.95;.15" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></polygon>')
-        o.append(f'<polygon points="{cp}" fill="#e9eef5" opacity=".6"><animate attributeName="fill" dur="3.2s" repeatCount="indefinite" values="#9aa3ad;#ffffff;#9aa3ad" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/><animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" values=".55;1;.55" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></polygon>')
+        o.append('<defs><filter id="ftrSnowGlow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.8"/></filter></defs>')
+        o.append(f'<polygon points="{cp}" fill="#ffffff" filter="url(#ftrSnowGlow)" opacity=".2"><animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" values="0;1;0" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></polygon>')
+        o.append(f'<polygon points="{cp}" fill="#ffffff" filter="url(#ftrSnowGlow)" opacity=".2"><animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" values="0;1;0" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></polygon>')
+        o.append(f'<polygon points="{cp}" fill="#e9eef5" opacity=".6"><animate attributeName="fill" dur="3.2s" repeatCount="indefinite" values="#4f5763;#ffffff;#4f5763" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/><animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" values=".35;1;.35" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></polygon>')
 # ocean: south of the coast, out to far south
 c = [p3(lo, la, 0) for lo, la in COAST]
 sea = c + [p3(COAST[-1][0], 33.0, 0), p3(COAST[0][0], 33.0, 0)]
