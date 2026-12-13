@@ -24,6 +24,9 @@
  *     get: () => code,                    // the airport the app has now (a leftover name goes back to it)
  *     set: (code, row) => { ... },        // a pick, an ident typed and left, or a cleared field; row = the match or null
  *     filter: row => true,                // optional: only these (TEC Route Lookup: airports with TEC routes)
+ *     afac: false,                        // optional: no AFAC airstrips (an app that can't use them); Mexican fields then from OurAirports
+ *     placeholder: 'KSBA, LFLJ, Loreto…', // optional: examples in place of the label (still nothing like "name"/"ident")
+ *     lang: 'es',                         // optional: the list's own few words in Spanish
  *     extra: async text => [rows],        // optional: the app's own matches, listed first (same row shape)
  *   });
  *   GGPAirport.search(text, opts) -> Promise<rows>;  GGPAirport.lookup(code) -> Promise<row|null>;  GGPAirport.afac() -> Promise<AFAC rows>
@@ -101,7 +104,7 @@
     opts = opts || {};
     const T = fold(text).replace(/[^A-Z0-9 \-.']/g, ' ').replace(/\s+/g, ' ').trim();
     if (T.length < 2) return [];
-    const key = T;
+    const noAfac = opts.afac === false, key = (noAfac ? '!' : '') + T;
     let all = cache.get(key);
     if (!all){
       faaFailed = false;
@@ -113,11 +116,11 @@
         T.length >= 3 ? oaip(T) : [],
         isCode && T.length >= 3 ? oaId(T) : [],
         letters >= 3 ? oaName(T) : [],
-        T.length >= 3 ? afac() : [],
+        T.length >= 3 && !noAfac ? afac() : [],
       ]);
       const afCode = isCode ? af.filter(r => r.des === des) : [];
       const afName = letters >= 3 ? af.filter(r => words.every(w => r.t.includes(w))).slice(0, 30) : [];
-      const oa = [...oi, ...on].filter(r => r.exactOA || r.country !== 'MX' || r.icao);   // Mexican non-ICAO fields: AFAC's
+      const oa = [...oi, ...on].filter(r => noAfac || r.exactOA || r.country !== 'MX' || r.icao);   // Mexican non-ICAO fields: AFAC's
       const rows = [], seen = new Set();
       const keys = r => [r.code, r.icao, r.ident, /^K[A-Z0-9]{3}$/.test(r.code || '') ? r.code.slice(1) : '', /^[A-Z0-9]{3}$/.test(r.code || '') && r.country === 'US' ? 'K' + r.code : ''].filter(Boolean);
       [...f, ...c, ...afCode, ...afName, ...oa].forEach(r => { if (!r.code || keys(r).some(k => seen.has(k))) return; keys(r).forEach(k => seen.add(k)); rows.push(r); });
@@ -163,8 +166,8 @@
   function attach(inp, opts){
     style();
     opts = opts || {};
-    const label = opts.label || 'Airport';
-    inp.type = 'text'; inp.placeholder = label; inp.setAttribute('aria-label', label);
+    const label = opts.label || 'Airport', ES = opts.lang === 'es';
+    inp.type = 'text'; inp.placeholder = opts.placeholder || label; inp.setAttribute('aria-label', label);
     inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'characters'); inp.setAttribute('autocorrect', 'off');
     inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-expanded', 'false');
     // password managers: 1Password, Bitwarden, LastPass, Dashlane ignore hints (NordPass has none; it read "ident or name" as contact info)
@@ -185,14 +188,14 @@
     async function run(){
       const v = inp.value.trim(), my = ++tok;
       if (v.length < 2){ if (box){ box.remove(); box = null; } items = []; on = -1; return; }
-      if (!box) draw(null, 'Searching…');
+      if (!box) draw(null, ES ? 'Buscando…' : 'Searching…');
       let rows = [];
       try {
-        const [mine, ours] = await Promise.all([opts.extra ? opts.extra(v).catch(() => []) : [], search(v, { filter: opts.filter })]);
+        const [mine, ours] = await Promise.all([opts.extra ? opts.extra(v).catch(() => []) : [], search(v, { filter: opts.filter, afac: opts.afac })]);
         const seen = new Set(); rows = [...mine, ...ours].filter(r => r.code && !seen.has(r.code) && seen.add(r.code)).slice(0, 12);
       } catch (e){}
       if (my !== tok || document.activeElement !== inp) return;
-      draw(rows, rows.length ? '' : 'No airport found');
+      draw(rows, rows.length ? '' : (ES ? 'No se encontró ningún aeropuerto' : 'No airport found'));
     }
     function done(code, row){ typed = false; inp.value = code; close(); if (opts.set) opts.set(code, row || null); }
     function pick(r){ if (r) done(r.code, r); }
