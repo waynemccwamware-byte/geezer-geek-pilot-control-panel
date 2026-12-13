@@ -15,3 +15,10 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
     Content-Type = "text/javascript; charset=utf-8"
+
+[[headers]]
+  for = "/ggp-airport.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    Content-Type = "text/javascript; charset=utf-8"
+    Access-Control-Allow-Origin = "*"

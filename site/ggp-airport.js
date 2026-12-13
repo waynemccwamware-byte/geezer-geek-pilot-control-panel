@@ -1,0 +1,212 @@
+/* GeezerGeek Pilot shared airport entry (App Conventions §3j), v1.0, 13-Dec-2026
+ *
+ * The ONE copy, served by the Control Panel at
+ *   https://geezer-geek-pilot-control-panel.netlify.app/ggp-airport.js
+ * with its data functions on the same site (netlify/functions/apt-*.js, CORS open). Apps don't copy it: they load it,
+ * like ggp-nav.js, so every airport field in every app finds the same airports, ranks them the same way and behaves the same.
+ *
+ * Sources (all public; verified 10-13-Dec-2026):
+ *   FAA ADDS US_Airport (US public-use airports, with instrument approaches), straight from the FAA's server, or through
+ *     apt-faa if the browser is refused
+ *   openAIP (Canada; daily export files, CC BY-NC 4.0) through apt-oaip
+ *   OurAirports (every airport in the world, private US airstrips too; public domain) through apt-oa
+ *   AFAC's official list of Mexican aerodromes (gob.mx) through apt-afac; its airstrips go in as XSQA (the X-prefixed ident
+ *     of the Mexican Airstrips ForeFlight pack); SQA or XSQA typed both find them
+ * Rules: an ident typed exactly comes first (ICAO, FAA, private, OurAirports codes like MX-0007, AFAC designators); then a
+ * name or city that starts with the words; then the rest. US, Canada and Mexico before the rest of the world; FAA, then
+ * openAIP, then AFAC, then OurAirports. Mexican fields without an ICAO code come from AFAC, not OurAirports (unless their
+ * OurAirports code is typed exactly).
+ *
+ * Use:
+ *   <script src="https://geezer-geek-pilot-control-panel.netlify.app/ggp-airport.js?v=1"></script>
+ *   GGPAirport.attach(inputEl, {
+ *     label: 'Origin airport',            // placeholder and aria-label (no "name"/"ident": password managers read those)
+ *     get: () => code,                    // the airport the app has now (a leftover name goes back to it)
+ *     set: (code, row) => { ... },        // a pick, an ident typed and left, or a cleared field; row = the match or null
+ *     filter: row => true,                // optional: only these (TEC Route Lookup: airports with TEC routes)
+ *     extra: async text => [rows],        // optional: the app's own matches, listed first (same row shape)
+ *   });
+ *   GGPAirport.search(text, opts) -> Promise<rows>;  GGPAirport.lookup(code) -> Promise<row|null>;  GGPAirport.afac() -> Promise<AFAC rows>
+ * Row: { code, name, city, st, country (ISO 2), lat, lon, src: 'FAA'|'openAIP'|'AFAC'|'OurAirports', iap, priv, type }
+ *
+ * Behaviour (Wayne, 13-Dec-2026: "act like Fly the Route"): text stays as typed (no forced capitals); one list of idents and
+ * names, under the field; arrows / Enter / Tab / Escape; the app's airport changes only on a pick, on Enter, or on leaving the
+ * field (an ident is kept, words go back to the airport it had); the field's text is selected when it's entered, so typing
+ * replaces it; nothing a password manager takes for a login or contact field.
+ */
+(function () {
+  if (window.GGPAirport) return;
+  const me = document.currentScript && document.currentScript.src;
+  const BASE = me ? new URL(me).origin : 'https://geezer-geek-pilot-control-panel.netlify.app';
+  const FN = (f, p) => BASE + '/.netlify/functions/' + f + '?' + new URLSearchParams(p).toString();
+  const ADDS = 'https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/';
+  const NA = { US: 1, CA: 1, MX: 1 };
+  const fold = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+  const tc = t => String(t || '').toLowerCase().replace(/(^|[\s\-\/(.'])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  const tfetch = (url, ms = 20000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    return fetch(url, { signal: c.signal }).finally(() => clearTimeout(t)); };
+  const json = async (url, ms) => { const r = await tfetch(url, ms); if (!r.ok) throw new Error(r.status); return r.json(); };
+
+  // ---------- sources ----------
+  let faaProxy = false;
+  async function adds(params){
+    const qs = new URLSearchParams(Object.assign({ f: 'geojson', outSR: '4326' }, params)).toString();
+    for (let k = 0; k < 3; k++){
+      try {
+        const j = faaProxy ? await json(FN('apt-faa', { svc: 'US_Airport' }) + '&' + qs) : await json(ADDS + 'US_Airport/FeatureServer/0/query?' + qs, 15000);
+        if (!j.error) return j;
+      } catch (e){ if (!faaProxy && !(e && e.name === 'AbortError')){ faaProxy = true; k--; continue; } }
+      await new Promise(ok => setTimeout(ok, 800 * (k + 1)));
+    }
+    return { features: [] };
+  }
+  const FAA_FIELDS = 'IDENT,ICAO_ID,NAME,SERVCITY,STATE,PRIVATEUSE,TYPE_CODE,IAPEXISTS';
+  const PUBLIC = "PRIVATEUSE = 0 AND TYPE_CODE = 'AD' AND OPERSTATUS = 'OPERATIONAL'";
+  const sq = t => t.replace(/'/g, "''");
+  const faaRow = f => { const q = f.properties || {}, g = f.geometry && f.geometry.coordinates;
+    return { code: q.ICAO_ID || q.IDENT, icao: q.ICAO_ID || '', ident: q.IDENT, name: tc(q.NAME), city: tc(q.SERVCITY), st: q.STATE || '', country: 'US',
+      lat: g ? g[1] : null, lon: g ? g[0] : null, iap: +q.IAPEXISTS === 1, priv: +q.PRIVATEUSE === 1, type: q.TYPE_CODE, src: 'FAA' }; };
+  async function faa(T, isCode, words){
+    const lid = T.length === 4 && T[0] === 'K' ? T.slice(1) : T;
+    const like = words.map(w => `(UPPER(NAME) LIKE '%${sq(w)}%' OR UPPER(SERVCITY) LIKE '%${sq(w)}%')`).join(' AND ');
+    const fuzzy = (like ? `(${like})` : '1=0') + (isCode ? ` OR ICAO_ID LIKE '${sq(T)}%' OR IDENT LIKE '${sq(T)}%'` : '');
+    const jobs = [adds({ where: `(${fuzzy}) AND ${PUBLIC}`, outFields: FAA_FIELDS, resultRecordCount: 40 })];
+    if (isCode) jobs.push(adds({ where: `ICAO_ID = '${sq(T)}' OR IDENT = '${sq(lid)}'`, outFields: FAA_FIELDS }));   // private ones too, by exact code
+    const r = await Promise.all(jobs);
+    return [...(r[1] ? r[1].features : []), ...r[0].features].map(faaRow);
+  }
+  const oaipRow = f => { const p = f.properties || {}, g = f.geometry && f.geometry.coordinates;
+    return { code: p.icaoCode || p.identifier || '', icao: p.icaoCode || '', ident: p.iataCode || '', name: tc(p.name), city: '', st: '', country: p.country || 'CA',
+      lat: g ? g[1] : null, lon: g ? g[0] : null, priv: !!p.private, src: 'openAIP' }; };
+  async function oaip(T){ try { return ((await json(FN('apt-oaip', { f: 'ca_apt', q: T }))).features || []).map(oaipRow).filter(r => r.code); } catch (e){ return []; } }
+  const oaRow = a => ({ code: a.icao || a.local || a.gps || a.ident, icao: /^[A-Z]{4}$/.test(a.icao || '') ? a.icao : '', ident: a.ident, name: a.name,
+    city: a.muni || '', st: '', country: a.country, lat: a.lat, lon: a.lon, type: a.type, src: 'OurAirports' });
+  async function oaName(q){ try { return ((await json(FN('apt-oa', { q }))).rows || []).map(oaRow); } catch (e){ return []; } }
+  async function oaId(id){ try { const d = await json(FN('apt-oa', { id })); return d && d.found && d.airport ? [Object.assign(oaRow(d.airport), { exactOA: true })] : []; } catch (e){ return []; } }
+  let afacP = null;
+  function afac(){
+    return afacP || (afacP = json(FN('apt-afac', {}), 40000).then(d => (d.rows || []).map(r => {
+      const des = r[0].replace(/^X(?=[A-Z0-9]{3}$)/, '');
+      return { code: 'X' + des, des, name: tc(r[1]), city: tc(r[2]), st: tc(r[3]), country: 'MX', lat: r[4], lon: r[5], src: 'AFAC',
+        t: fold(r[1] + ' ' + r[2] + ' ' + r[3]) };
+    })).catch(e => { afacP = null; return []; }));
+  }
+
+  // ---------- search ----------
+  const cache = new Map();
+  async function search(text, opts){
+    opts = opts || {};
+    const T = fold(text).replace(/[^A-Z0-9 \-.']/g, ' ').replace(/\s+/g, ' ').trim();
+    if (T.length < 2) return [];
+    const key = T;
+    let all = cache.get(key);
+    if (!all){
+      const isCode = /^[A-Z0-9-]{2,8}$/.test(T), letters = (T.match(/[A-Z]/g) || []).length;
+      const words = T.split(' ').filter(w => w.length > 1 || T.length <= 2).slice(0, 4);
+      const des = T.replace(/^X(?=[A-Z0-9]{3}$)/, '');
+      const [f, c, oi, on, af] = await Promise.all([
+        faa(T, isCode, words).catch(() => []),
+        T.length >= 3 ? oaip(T) : [],
+        isCode && T.length >= 3 ? oaId(T) : [],
+        letters >= 3 ? oaName(T) : [],
+        T.length >= 3 ? afac() : [],
+      ]);
+      const afCode = isCode ? af.filter(r => r.des === des) : [];
+      const afName = letters >= 3 ? af.filter(r => words.every(w => r.t.includes(w))).slice(0, 30) : [];
+      const oa = [...oi, ...on].filter(r => r.exactOA || r.country !== 'MX' || r.icao);   // Mexican non-ICAO fields: AFAC's
+      const rows = [], seen = new Set();
+      const keys = r => [r.code, r.icao, r.ident, /^K[A-Z0-9]{3}$/.test(r.code || '') ? r.code.slice(1) : '', /^[A-Z0-9]{3}$/.test(r.code || '') && r.country === 'US' ? 'K' + r.code : ''].filter(Boolean);
+      [...f, ...c, ...afCode, ...afName, ...oa].forEach(r => { if (!r.code || keys(r).some(k => seen.has(k))) return; keys(r).forEach(k => seen.add(k)); rows.push(r); });
+      const exact = r => r.code === T || r.ident === T || r.icao === T || (r.src === 'AFAC' && r.des === des) || (r.exactOA && r.code === T);
+      const SRC = { FAA: 0, openAIP: 1, AFAC: 1.5, OurAirports: 2 };
+      const score = r => (exact(r) ? 0 : 100) + (fold(r.name).startsWith(T) || fold(r.city).startsWith(T) ? 0 : 10) + (NA[r.country] ? 0 : 6) + (r.iap ? 0 : 3) + SRC[r.src];
+      // a 3-letter AFAC designator typed (SQA) puts the airstrip ahead of an airport that only shares it as another code
+      rows.sort((a, b) => score(a) - score(b) || String(a.name).localeCompare(String(b.name)));
+      all = rows.slice(0, 30);
+      cache.set(key, all);
+    }
+    return (opts.filter ? all.filter(opts.filter) : all).slice(0, opts.max || 12);
+  }
+  async function lookup(code){
+    const C = fold(code).trim(); if (!C) return null;
+    const rows = await search(C);
+    const des = C.replace(/^X(?=[A-Z0-9]{3}$)/, '');
+    return rows.find(r => r.code === C || r.icao === C || r.ident === C || (r.src === 'AFAC' && 'X' + des === r.code && /^X/.test(C))) || null;
+  }
+
+  // ---------- the field ----------
+  const CSS = `
+.ggpa-list{ position:fixed; z-index:3000; min-width:260px; max-width:min(460px, 94vw); max-height:340px; overflow:auto; padding:4px 0;
+  background:var(--bg-panel, #1b222c); border:1px solid var(--bezel, #2c3644); border-radius:8px; box-shadow:0 10px 28px rgba(0,0,0,.5);
+  font-family:'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-transform:none; letter-spacing:0; }
+.ggpa-i{ display:grid; grid-template-columns:auto 1fr; gap:1px 10px; padding:6px 12px; cursor:pointer; font-size:13px; color:var(--text-primary, #e7e4dc); text-align:left; }
+.ggpa-i .c{ font:600 13px 'IBM Plex Mono', monospace; color:var(--amber, #f5a623); min-width:44px; }
+.ggpa-i .m{ grid-column:2; color:var(--text-muted, #8b95a5); font-size:11.5px; }
+.ggpa-i.on, .ggpa-i:hover{ background:rgba(245,166,35,.12); }
+.ggpa-h{ padding:6px 12px; color:var(--text-muted, #8b95a5); font-size:12px; }`;
+  let styled = false;
+  const style = () => { if (styled) return; styled = true; const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const SRCNAME = { AFAC: 'AFAC airstrip', OurAirports: '' };
+  const sub = r => [r.city ? r.city + (r.st ? ', ' + r.st : '') : r.st, NA[r.country] ? (r.country === 'US' ? '' : ({ CA: 'Canada', MX: 'Mexico' })[r.country]) : r.country,
+    r.priv ? 'private' : '', SRCNAME[r.src] || ''].filter(Boolean).join(' · ');
+  const isIdent = v => /^[A-Za-z0-9]{3,4}$/.test(v) || (/^[A-Za-z0-9-]{5,8}$/.test(v) && /[0-9-]/.test(v));
+
+  function attach(inp, opts){
+    style();
+    opts = opts || {};
+    const label = opts.label || 'Airport';
+    inp.type = 'text'; inp.placeholder = label; inp.setAttribute('aria-label', label);
+    inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'characters'); inp.setAttribute('autocorrect', 'off');
+    inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-expanded', 'false');
+    // password managers: 1Password, Bitwarden, LastPass, Dashlane ignore hints (NordPass has none; it read "ident or name" as contact info)
+    inp.setAttribute('data-1p-ignore', ''); inp.setAttribute('data-bwignore', ''); inp.setAttribute('data-lpignore', 'true'); inp.setAttribute('data-form-type', 'other');
+    if (!inp.title) inp.title = 'Airport: KSBA, SBA, L52, 0CA3, MMLT, an AFAC airstrip (XSQA or SQA), or the airport or city in words; pick it from the list';
+    let box = null, items = [], on = -1, tok = 0, timer = 0, typed = false, was = '';
+    const place = () => { if (!box) return; const r = inp.getBoundingClientRect(); box.style.left = Math.max(4, Math.min(r.left, innerWidth - box.offsetWidth - 4)) + 'px'; box.style.top = (r.bottom + 3) + 'px'; box.style.minWidth = Math.max(260, r.width) + 'px'; };
+    const close = () => { tok++; clearTimeout(timer); if (box){ box.remove(); box = null; } items = []; on = -1; inp.setAttribute('aria-expanded', 'false'); };
+    const hi = () => box && box.querySelectorAll('.ggpa-i').forEach((el, i) => { el.classList.toggle('on', i === on); if (i === on) el.scrollIntoView({ block: 'nearest' }); });
+    function draw(rows, msg){
+      if (!box){ box = document.createElement('div'); box.className = 'ggpa-list'; box.setAttribute('role', 'listbox'); document.body.appendChild(box);
+        box.addEventListener('mousedown', e => { const el = e.target.closest('.ggpa-i'); if (el){ e.preventDefault(); pick(items[+el.dataset.i]); } }); }
+      items = rows || [];
+      box.innerHTML = msg ? `<div class="ggpa-h">${esc(msg)}</div>` : items.map((r, i) =>
+        `<div class="ggpa-i" role="option" data-i="${i}"><span class="c">${esc(r.code)}</span><span class="n">${esc(r.name)}</span><span></span><span class="m">${esc(sub(r))}</span></div>`).join('');
+      inp.setAttribute('aria-expanded', 'true'); on = items.length ? 0 : -1; hi(); place();
+    }
+    async function run(){
+      const v = inp.value.trim(), my = ++tok;
+      if (v.length < 2){ if (box){ box.remove(); box = null; } items = []; on = -1; return; }
+      if (!box) draw(null, 'Searching…');
+      let rows = [];
+      try {
+        const [mine, ours] = await Promise.all([opts.extra ? opts.extra(v).catch(() => []) : [], search(v, { filter: opts.filter })]);
+        const seen = new Set(); rows = [...mine, ...ours].filter(r => r.code && !seen.has(r.code) && seen.add(r.code)).slice(0, 12);
+      } catch (e){}
+      if (my !== tok || document.activeElement !== inp) return;
+      draw(rows, rows.length ? '' : 'No airport found');
+    }
+    function done(code, row){ typed = false; inp.value = code; close(); if (opts.set) opts.set(code, row || null); }
+    function pick(r){ if (r) done(r.code, r); }
+    function commit(){
+      if (!typed) return;
+      const v = inp.value.trim();
+      if (!v) return done('', null);
+      if (isIdent(v)) return done(v.toUpperCase(), null);
+      typed = false; inp.value = was; close();   // words, nothing picked: back to the airport it had
+    }
+    inp.addEventListener('focus', () => { was = opts.get ? (opts.get() || '') : inp.value; setTimeout(() => { try { inp.select(); } catch (e){} }, 0); });
+    inp.addEventListener('input', () => { typed = true; clearTimeout(timer); timer = setTimeout(run, 250); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ if (!items.length) return; e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; hi(); }
+      else if (e.key === 'Enter'){ e.preventDefault(); if (box && on >= 0 && items[on]) pick(items[on]); else { close(); commit(); } inp.blur(); }
+      else if (e.key === 'Escape'){ close(); }
+      else if (e.key === 'Tab' && box && on >= 0 && items[on] && !isIdent(inp.value.trim())){ pick(items[on]); }
+    });
+    inp.addEventListener('blur', () => setTimeout(() => { close(); commit(); }, 150));
+    addEventListener('scroll', place, { passive: true }); addEventListener('resize', place);
+    return { close, refresh: () => { inp.value = opts.get ? (opts.get() || '') : inp.value; } };
+  }
+
+  window.GGPAirport = { attach, search, lookup, afac, version: '1.0' };
+})();
