@@ -201,7 +201,7 @@
       draw(rows, rows.length ? '' : (ES ? 'No se encontró ningún aeropuerto' : 'No airport found'));
     }
     function done(code, row){ typed = false; inp.value = code; close(); if (opts.set) opts.set(code, row || null); }
-    function pick(r){ if (r) done(r.code, r); }
+    function pick(r){ if (r){ done(r.code, r); inp.blur(); } }   // leave the field, so the next tap selects its text again
     function commit(){
       if (!typed) return;
       const v = inp.value.trim();
