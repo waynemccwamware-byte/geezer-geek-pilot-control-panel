@@ -122,7 +122,10 @@
       const afName = letters >= 3 ? af.filter(r => words.every(w => r.t.includes(w))).slice(0, 30) : [];
       const oa = [...oi, ...on].filter(r => noAfac || r.exactOA || r.country !== 'MX' || r.icao);   // Mexican non-ICAO fields: AFAC's
       const rows = [], seen = new Set();
-      const keys = r => [r.code, r.icao, r.ident, /^K[A-Z0-9]{3}$/.test(r.code || '') ? r.code.slice(1) : '', /^[A-Z0-9]{3}$/.test(r.code || '') && r.country === 'US' ? 'K' + r.code : ''].filter(Boolean);
+      // the same airport from two sources is listed once; two airports that only share a code (local codes repeat from
+      // country to country: SQA is a Mexican field's and Santa Ynez's IATA code) both stay, so keys are per country
+      const keys = r => [r.code, r.icao, r.src === 'OurAirports' ? 'OA:' + r.ident : r.ident, r.country === 'US' && /^K[A-Z0-9]{3}$/.test(r.code || '') ? r.code.slice(1) : '',
+        r.country === 'US' && /^[A-Z0-9]{3}$/.test(r.code || '') ? 'K' + r.code : ''].filter(Boolean).map(k => (r.country || '') + ':' + k);
       [...f, ...c, ...afCode, ...afName, ...oa].forEach(r => { if (!r.code || keys(r).some(k => seen.has(k))) return; keys(r).forEach(k => seen.add(k)); rows.push(r); });
       const exact = r => r.code === T || r.ident === T || r.icao === T || (r.src === 'AFAC' && r.des === des) || (r.exactOA && r.code === T);
       const SRC = { FAA: 0, openAIP: 1, AFAC: 1.5, OurAirports: 2 };
@@ -192,7 +195,7 @@
       let rows = [];
       try {
         const [mine, ours] = await Promise.all([opts.extra ? opts.extra(v).catch(() => []) : [], search(v, { filter: opts.filter, afac: opts.afac })]);
-        const seen = new Set(); rows = [...mine, ...ours].filter(r => r.code && !seen.has(r.code) && seen.add(r.code)).slice(0, 12);
+        const seen = new Set(), id = r => (r.country || '') + ':' + (r.ident || r.code); rows = [...mine, ...ours].filter(r => r.code && !seen.has(id(r)) && seen.add(id(r))).slice(0, 12);
       } catch (e){}
       if (my !== tok || document.activeElement !== inp) return;
       draw(rows, rows.length ? '' : (ES ? 'No se encontró ningún aeropuerto' : 'No airport found'));
