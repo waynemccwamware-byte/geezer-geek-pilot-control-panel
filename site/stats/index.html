@@ -733,7 +733,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
         cEl.innerHTML = '<div></div><div></div>';
         const cl = x => `${flag(x.cc)}${x.city}${x.sub ? ', ' + x.sub : ''}`;
         if (!d.cities.length) cEl.innerHTML = '<div class="empty">None yet</div>';
-        else { const cmax = d.cities[0].visitors; list(cEl.children[0], d.cities.slice(0, half), cl, { limit: 10, max: cmax }); list(cEl.children[1], d.cities.slice(half, 20), cl, { limit: 10, max: cmax }); }
+        else { const cmax = d.cities[0].visitors; list(cEl.children[0], d.cities.slice(0, half), cl, { limit: 10, max: cmax }); if (d.cities.length > half) list(cEl.children[1], d.cities.slice(half, 20), cl, { limit: 10, max: cmax }); }
         list(document.getElementById('geoDev'), d.devices, x => DEV[x.key] || x.key);
         list(document.getElementById('geoRef'), d.refs, x => REF[x.key] || x.key, { limit: 6 });
         list(document.getElementById('geoHs'), d.homeScreen, x => HS[x.key] || x.key);
