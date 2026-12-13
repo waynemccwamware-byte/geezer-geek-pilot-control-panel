@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = 'v1.20 · 11-Dec-2026'
+VERSION = 'v1.21 · 13-Dec-2026'
 
 CONTROL_PANEL_URL = 'https://geezer-geek-pilot-control-panel.netlify.app/'
 # v1.14: the Control Panel's /reference function serves the Reference Materials Doc as an inline PDF
@@ -55,7 +55,8 @@ SHARE_TEXT = 'Planning, weather, ATC-practice and safety tools for GA pilots, fr
 SITES = ['geezer-geek-pilot-control-panel', 'weather-history-probability', 'digital-autopilots-quiz', 'tec-route-lookup',
          'atc-chair-fly-trainer', 'days-flight-schedule', 'fuel-to-add', 'clearance-delivery', 'piston-ga-stats',
          'claude-foreflight-primer', 'airfield-kml-builder', 'emergency-airstrips-mexico',
-         'tracking-piston-ga-accidents']   # <name>.netlify.app (v1.16: + tracking-piston-ga-accidents)
+         'tracking-piston-ga-accidents', 'fly-the-route',
+         'fly-the-approach-at-any-airport']   # <name>.netlify.app (v1.16: + tracking-piston-ga-accidents; v1.21: + the two Fly apps)
 ES = {
     'back': '&larr; Volver a las apps de GeezerGeek Pilot',
     'airports': 'aeropuertos visitados',
@@ -121,11 +122,46 @@ APPS = {
     'calibrating-plan-to-actual': dict(file='site/index.html', label='Calibrating your Plan to Actual Flight Data'),
     # 10-Dec-2026: new app, on the Control Panel from v1.49 in Time, Route & Fuel Planning (English only, not in SITES)
     'fly-the-route': dict(file='site/index.html', label='Fly the Route — thru 3D Airspace'),
+    # 12-Dec-2026: new app (Control Panel v1.51, New group). Footer v1.21 adds it to the master (it carried a v1.20 copy).
+    'fly-the-approach-at-any-airport': dict(file='site/index.html', label='Fly the Approach — at any Airport', es=True),
     'airports-visited': dict(repo='geezer-geek-pilot-control-panel', file='site/airports/index.html', label='Airports Visited',
                              credit_link=False, all_count=False, nav=False, fab=False),   # the page the credit links to
     # v1.4: open-counts page, linked from the Control Panel's "Opened N times" (Wayne, 02-Nov-2026)
     'open-counts': dict(repo='geezer-geek-pilot-control-panel', file='site/stats/index.html', label='App Open Counts', all_count=False, nav=False, fab=False),
 }
+
+# v1.21 (Wayne, 13-Dec-2026): count only real visits. Runs first thing in the head block, before any app script, and sets
+# window.ggpCount = {ok, why}. Not counted: a page off its production site (deploy/branch previews have "--" in the host
+# name; local copies, file:// and other hosts), a browser driven by automation (navigator.webdriver: Playwright, Selenium,
+# the headless checks Claude runs while building), and a browser its owner has marked with ?ggp-me=1 (undo with ?ggp-me=0;
+# kept per app, since each app is its own site). On those pages every Tally POST (each app's own counter, ggp-all, ggp-es)
+# is turned into a GET, which only reads, so nothing is added and any shown count still appears; and the footer sends no
+# where-from ping. One shim here instead of an edit in each app's own counter code.
+COUNT_GUARD = r'''
+(function () {
+  if (window.ggpCount) return;
+  var h = location.hostname, why = '';
+  try {
+    var me = new URLSearchParams(location.search).get('ggp-me');
+    if (me === '1') localStorage.setItem('ggp-me', '1'); else if (me === '0') localStorage.removeItem('ggp-me');
+    if (localStorage.getItem('ggp-me') === '1') why = 'me';
+  } catch (e) {}
+  if (location.protocol !== 'https:' || !/\.netlify\.app$/.test(h)) why = 'local';
+  else if (h.indexOf('--') >= 0) why = 'preview';
+  else if (navigator.webdriver) why = 'automated';
+  window.ggpCount = { ok: !why, why: why };
+  if (!why || !window.fetch) return;
+  var f = window.fetch;
+  window.fetch = function (input, init) {
+    try {
+      var u = typeof input === 'string' ? input : (input && input.url) || '';
+      if (u.indexOf('https://tally.yuki.sh/counters/') === 0 && init && String(init.method || '').toUpperCase() === 'POST')
+        return f.call(this, u, { cache: 'no-store' });   // read only: nothing counted
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+})();
+'''
 
 LANG_CORE = r'''
 (function () {
@@ -244,7 +280,7 @@ LANG_CSS = '''
 def head_block(cfg):
     core = LANG_CORE.replace('__I18N__', 'true' if cfg.get('es') else 'false').replace(
         '__SITES__', '[' + ','.join(f"'{x}'" for x in SITES) + ']')
-    return CSS.replace('/*__LANG_CSS__*/', LANG_CSS).replace('<!--__LANG_JS__-->', '<script>' + core + '</script>')
+    return CSS.replace('/*__LANG_CSS__*/', LANG_CSS).replace('<!--__LANG_JS__-->', '<script>' + COUNT_GUARD + core + '</script>')
 
 
 CSS = f'''<!-- GGP-FOOTER-CSS START {VERSION} · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
@@ -335,6 +371,41 @@ JS = f'''<!-- GGP-FOOTER-JS START {VERSION} · shared footer script, App Convent
 (() => {{
   if (window.__ggpFooter) return;
   window.__ggpFooter = true;
+  // v1.21 (Wayne, 13-Dec-2026): one sender for the Control Panel's /api/hit (App Conventions §6b). ev '' = this page was
+  // opened (sent with the Tally hits below); 'share-sheet' / 'share-copy' / 'share-email' / 'share-cancel' = how a tap on a
+  // Share pill (any .ggp-share button) ended. Sends the app's site name, a random id this browser keeps for this app (only
+  // a hash of it is stored), whether that id was just made, phone/tablet/desktop, Home Screen or browser, the referring
+  // site's host name and the language. Country, state and city come from Netlify's geolocation of the request; no address
+  // is stored. Sends nothing wherever window.ggpCount says not to count (previews, local copies, automation, ?ggp-me=1).
+  // On a Control Panel preview, ?ggp-count-test=1 sends to that preview's own /api/hit, which writes to a test store.
+  const ggpSend = (evName) => {{
+    const gc = window.ggpCount || {{ ok: true }};
+    const test = !gc.ok && gc.why === 'preview' && /[?&]ggp-count-test=1/.test(location.search);
+    if (!gc.ok && !test) return;
+    try {{
+      let vid = '', fresh = 0;
+      try {{
+        vid = localStorage.getItem('ggp-vid') || '';
+        if (!/^[0-9a-f]{{16}}$/.test(vid)) {{
+          vid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+          localStorage.setItem('ggp-vid', vid);
+          fresh = !evName && localStorage.getItem('ggp-vid') === vid ? 1 : 0;
+        }}
+      }} catch (e) {{ vid = ''; }}
+      const ua = navigator.userAgent || '';
+      const dev = (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Android/.test(ua) && !/Mobile/.test(ua))) ? 'tablet'
+        : /iPhone|iPod|Android|Mobile/.test(ua) ? 'phone' : 'desktop';
+      const hs = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 1 : 0;
+      let ref = '';
+      try {{ ref = document.referrer ? new URL(document.referrer).hostname : ''; }} catch (e) {{}}
+      const body = JSON.stringify({{ app: location.hostname.split('.')[0].replace(/^[a-z0-9-]+--/, ''), ev: evName, vid, fresh, dev, hs, ref,
+        es: window.ggpLang && window.ggpLang.es ? 1 : 0 }});
+      const url = (test ? location.origin + '/' : '{CONTROL_PANEL_URL}') + 'api/hit';
+      // text/plain body, so no CORS preflight; sendBeacon also survives the page closing or the mail app taking over
+      if (!(navigator.sendBeacon && navigator.sendBeacon(url, body)))
+        fetch(url, {{ method: 'POST', body, keepalive: true, mode: 'no-cors' }}).catch(() => {{}});
+    }} catch (e) {{ /* never block the app */ }}
+  }};
   // Every app's footer share button shares the Control Panel, not the app itself.
   // v1.15: shared from a Spanish page, the link carries ?lang=es (Spanish preview card, Control Panel opens in Spanish)
   const SHARE_URL   = '{CONTROL_PANEL_URL}' + (window.ggpLang && window.ggpLang.es ? '?lang=es' : '');
@@ -358,13 +429,15 @@ JS = f'''<!-- GGP-FOOTER-JS START {VERSION} · shared footer script, App Convent
     ev.preventDefault();
     if (navigator.share) {{
       // v1.19: share sheet gets only title + link, so the message is just the preview card (Wayne, 10-Dec-2026); SHARE_TEXT stays for the email fallback
-      try {{ await navigator.share({{ title: SHARE_TITLE, url: SHARE_URL }}); return; }}
-      catch (err) {{ if (err && err.name === 'AbortError') return; /* else fall through */ }}
+      try {{ await navigator.share({{ title: SHARE_TITLE, url: SHARE_URL }}); ggpSend('share-sheet'); return; }}
+      catch (err) {{ if (err && err.name === 'AbortError') {{ ggpSend('share-cancel'); return; }} /* else fall through */ }}
     }}
     try {{
       await navigator.clipboard.writeText(SHARE_URL);
       flash(btn);
+      ggpSend('share-copy');
     }} catch (err) {{
+      ggpSend('share-email');
       window.location.href = 'mailto:?subject=' + encodeURIComponent(SHARE_TITLE)
         + '&body=' + encodeURIComponent(SHARE_TEXT + ' ' + SHARE_URL);
     }}
@@ -509,6 +582,7 @@ JS = f'''<!-- GGP-FOOTER-JS START {VERSION} · shared footer script, App Convent
     // v1.15: and, when the page opens in Spanish, wamware/ggp-es (opens in Spanish; its visitor = Spanish users)
     if (window.ggpLang && window.ggpLang.es)
       fetch('https://tally.yuki.sh/counters/wamware/ggp-es', {{ method: 'POST' }}).catch(() => {{}});
+    ggpSend('');   // v1.21: where-from ping for this open (see ggpSend above)
   }}
   // Open counter: shown only where the footer has #ggpCount (the Control Panel). Apps count silently.
   const countEl = document.getElementById('ggpCount');

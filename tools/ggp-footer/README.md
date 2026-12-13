@@ -44,6 +44,24 @@ What the blocks do:
 - v1.20 (11-Dec-2026): the floating Feedback button no longer bobs on iPhone: its lift above map controls / `data-ggp-fab-avoid`
   is worked out without clearing the transform first, and set only when it changes (v1.19 re-set it every 0.7 s and Safari
   animated each reset). Rolled out to Fly the Route first.
+- v1.21 (13-Dec-2026): counting only real visits, plus where from. The head block starts with a guard that sets
+  `window.ggpCount = {ok, why}`; previews (host with `--`), local copies, automated browsers (`navigator.webdriver`) and a
+  browser marked with `?ggp-me=1` (undo `?ggp-me=0`, per app) aren't counted: there every Tally POST is turned into a
+  read-only GET, so the apps' own counter code needs no change. Counted pages also send a where-from ping
+  (`ggpSend('')`) to the Control Panel's `/api/hit` (`netlify/functions/hit.mjs`), and every `.ggp-share` tap sends how it
+  ended (share sheet, copied, email, cancelled). The Open Counts page shows both under "Where from". On a Control Panel
+  preview, `?ggp-count-test=1` sends to that preview's own `/api/hit`, which writes to a separate test store.
+  Fly the Approach — at any Airport joins the master's APPS (it carried a hand copy of v1.20 with Mexican Airstrips'
+  feedback label); SITES gains the two Fly apps.
+- v1.21 (13-Dec-2026): counting only real visits, plus where from. The head block starts with a guard that sets
+  `window.ggpCount = {ok, why}`; previews (host with `--`), local copies, automated browsers (`navigator.webdriver`) and a
+  browser marked with `?ggp-me=1` (undo `?ggp-me=0`, per app) aren't counted: there every Tally POST is turned into a
+  read-only GET, so the apps' own counter code needs no change. Counted pages also send a where-from ping
+  (`ggpSend('')`) to the Control Panel's `/api/hit` (`netlify/functions/hit.mjs`), and every `.ggp-share` tap sends how it
+  ended (share sheet, copied, email, cancelled). The Open Counts page shows both under "Where from". On a Control Panel
+  preview, `?ggp-count-test=1` sends to that preview's own `/api/hit`, which writes to a separate test store.
+  Fly the Approach — at any Airport joins the master's APPS (it carried a hand copy of v1.20 with Mexican Airstrips'
+  feedback label); SITES gains the two Fly apps.
 - The Control Panel maps the footer's colors to its light/dark tokens with one rule in its own CSS
   (`body .ggp-footer { --ggp-amber: var(--amber); … }`).
 

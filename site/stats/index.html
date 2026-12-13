@@ -95,9 +95,51 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
   .ggp-tip{ position:fixed; z-index:60; max-width:280px; background:#0f141b; border:1px solid var(--bezel-hi, #3a4454); border-radius:6px; padding:7px 10px; font:400 12.5px/1.45 'IBM Plex Sans', sans-serif; color:#e7e4dc; box-shadow:0 6px 18px rgba(0,0,0,.45); pointer-events:none; }
   .ggp-tip b{ font-weight:600; color:#fff; }
   .ggp-tip .m{ color:var(--text-muted, #8b93a1); font-size:11.5px; }
+/* v1.14 (Wayne, 13-Dec-2026): Where from — country, state, city, device, referrer (Control Panel /api/hit, footer v1.21) */
+.geo{margin-top:16px;padding-bottom:12px}
+.geo-sum{font-size:12.5px;color:var(--text-muted);margin:2px 0 8px}
+.geo-sum b{font-family:var(--mono);color:var(--text-primary);font-weight:500}
+.geo-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.geo-grid.small{grid-template-columns:repeat(4,1fr)}
+@media (max-width:860px){.geo-grid.small{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.geo-grid.small{grid-template-columns:1fr}}
+@media (max-width:720px){.geo-grid{grid-template-columns:1fr}}
+.geo h3{font-size:13.5px;font-weight:600;color:var(--text-primary);margin:14px 0 2px}
+.geo .row{padding:8px 0}
+.geo .row .name::before{display:none}
+.geo .row .name{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.geo .row .opens{font-size:14px}
+.geo .row .meta{font-size:11px}
+.geo .more{background:none;border:0;color:var(--teal);font:12.5px var(--sans);padding:6px 0;cursor:pointer}
+.geo .empty{font-size:12.5px;color:var(--text-muted);padding:10px 0}
+.geo .left-out{font-size:11.5px;color:var(--text-muted);margin-top:10px}
 </style>
-<!-- GGP-FOOTER-CSS START v1.20 · 11-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-CSS START v1.21 · 13-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
+(function () {
+  if (window.ggpCount) return;
+  var h = location.hostname, why = '';
+  try {
+    var me = new URLSearchParams(location.search).get('ggp-me');
+    if (me === '1') localStorage.setItem('ggp-me', '1'); else if (me === '0') localStorage.removeItem('ggp-me');
+    if (localStorage.getItem('ggp-me') === '1') why = 'me';
+  } catch (e) {}
+  if (location.protocol !== 'https:' || !/\.netlify\.app$/.test(h)) why = 'local';
+  else if (h.indexOf('--') >= 0) why = 'preview';
+  else if (navigator.webdriver) why = 'automated';
+  window.ggpCount = { ok: !why, why: why };
+  if (!why || !window.fetch) return;
+  var f = window.fetch;
+  window.fetch = function (input, init) {
+    try {
+      var u = typeof input === 'string' ? input : (input && input.url) || '';
+      if (u.indexOf('https://tally.yuki.sh/counters/') === 0 && init && String(init.method || '').toUpperCase() === 'POST')
+        return f.call(this, u, { cache: 'no-store' });   // read only: nothing counted
+    } catch (e) {}
+    return f.apply(this, arguments);
+  };
+})();
+
 (function () {
   if (window.ggpLang) return;
   var KEY = 'ggp-lang', I18N = false, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents','fly-the-route','fly-the-approach-at-any-airport'];
@@ -289,7 +331,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
 </head>
 <body>
 <div class="rig">
-  <div class="callsign-row"><h1>App Open Counts</h1><span class="ver mono">v1.13</span></div>
+  <div class="callsign-row"><h1>App Open Counts</h1><span class="ver mono">v1.14</span></div>
   <p class="purpose-line"><span class="purpose-label">Purpose:</span> How many times each GeezerGeek Pilot app has been opened, and by how many visitors, each list most first. Reading these numbers doesn't add to them.</p>
 
   <!-- v1.12 (Wayne, 28-Nov-2026): Per day chart moved to the top; grey notes stay at the very bottom -->
@@ -313,17 +355,48 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
   <!-- v1.6 (25-Nov-2026): Spanish use, from the footer's ggp-es / ggp-es-picked counters (footer v1.15) -->
   <p class="es-line" id="esLine">In Spanish (Español): …</p>
 
+  <!-- v1.14 (Wayne, 13-Dec-2026): where the visitors are, how they got here, on what -->
+  <section class="panel geo" aria-labelledby="geoH" aria-live="polite">
+    <h2 id="geoH">Where from <span class="tot" id="geoRange"></span></h2>
+    <div class="hist-ctrl">
+      <select id="geoApp" aria-label="Which app"></select>
+      <div class="seg" role="group" aria-label="Period" id="geoDays">
+        <button type="button" data-d="7" aria-pressed="false">7 days</button><button type="button" data-d="30" aria-pressed="true">30 days</button><button type="button" data-d="366" aria-pressed="false">All</button>
+      </div>
+    </div>
+    <div class="geo-sum" id="geoSum">Loading…</div>
+    <div class="geo-grid">
+      <div><h3>Countries</h3><div id="geoCountries"></div></div>
+      <div><h3>US states, Mexican states, Canadian provinces</h3><div id="geoRegions"></div></div>
+    </div>
+    <h3>Cities</h3><div class="geo-grid" id="geoCities"></div>
+    <div class="geo-grid small">
+      <div><h3>Device</h3><div id="geoDev"></div></div>
+      <div><h3>Came from</h3><div id="geoRef"></div></div>
+      <div><h3>Opened from</h3><div id="geoHs"></div></div>
+      <div><h3>Language</h3><div id="geoLang"></div></div>
+    </div>
+    <div class="geo-grid">
+      <div><h3>Share taps (Share GeezerGeek Pilot Apps)</h3><div id="geoShare"></div></div>
+      <div><h3>Shared from</h3><div id="geoShareApp"></div></div>
+    </div>
+    <p class="left-out" id="geoOut"></p>
+  </section>
+
   <div class="fine">
     <p>An “open” is one page load, including reloads and the author's own testing. Each app's counter started on a different date, so compare with that in mind.</p>
     <p>“Visitors” counts distinct internet addresses (not people). Each app's row counts an address once for that app, so someone using three apps appears in three rows. The total at the top of the Visitors card counts each address once across all the apps, from 10-Nov-2026 when that shared count began; the Opened total adds up the rows.</p>
     <p>Since 09-Nov-2026 every app counts on Tally. Fuel and Weather counted elsewhere before that: their opens carry the earlier count forward, but their visitors start from 09-Nov-2026. The Control Panel's opens include 300 estimated from before it had a counter.</p>
     <p>“Per day” comes from a reading of every counter taken each night just after midnight Pacific time by the daily service check (history from 12-Nov-2026; the first day is partial). A day's bar is the increase between two readings. “New visitors” is the day's increase in distinct addresses: people seen for the first time, not everyone who visited that day. A faded bar covers less than a full day; a missed reading folds its days into the next bar.</p>
     <p>“Email subscribers” (Tracking Piston GA Accidents) counts distinct email addresses that are confirmed, have pings turned on, and have at least one rule or watch that can send a ping. The author's own address is included. Only the number is read; no address leaves that app. The line under it (from 04-Dec-2026) is the setup funnel for the last 30 days, with the author's own address left out: “started” = a new address asked for a sign-in code, “confirmed” = it signed in (which starts its pings), “signed back in” = an existing account signed in on a device. In “Per day” it's plotted as the count at each nightly reading (from 28-Nov-2026), not a daily increase.</p>
+    <p>“Where from” (from 13-Dec-2026) is counted separately from Tally, by the Control Panel itself. A visitor there is one browser on one device for one app (a random id the app keeps in that browser), so a changing internet address doesn't add visitors, but the same person on a phone and a computer counts twice, and clearing the browser's data starts over. All apps together adds up each app's browsers. Country, state and city are Netlify's estimate from the internet address, which is usually right for country and state and often off for city (phones on cellular can show up in the carrier's city). No address is stored. “Came from” is the site of the link that was tapped; “Typed, bookmark or app” covers links from apps (Messages, Mail, Facebook's app) that don't say where they came from. “First opens” are browsers opening that app for the first time.</p>
+    <p>“Share taps” counts taps on the footer's “Share GeezerGeek Pilot Apps with pilot friends” pill in every app (and the Quiz's other share buttons, which do the same thing), by how each ended: sent from the phone's or computer's share sheet, link copied (where there is no share sheet), email opened (where copying isn't allowed), or cancelled. “Sent from the share sheet” means a destination was picked; whether the message was then sent isn't visible to the page. “Shared from” leaves out the cancelled ones. The big number on each row is distinct browsers, the small one taps.</p>
+    <p>Not counted anywhere on this page, from 13-Dec-2026 (footer v1.21): previews (Netlify deploy and branch previews), copies opened off their own site, browsers run by automation (including Claude's checks while building), and any browser marked as the author's with ?ggp-me=1 (each app separately). Tally's earlier numbers can't be cleaned up, so they still include some of these.</p>
     <p>Read <span class="asof" id="asof">—</span>.</p>
   </div>
 </div>
 
-<!-- GGP-FOOTER START v1.20 · 11-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER START v1.21 · 13-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
 <footer class="ggp-footer" data-ggp-all="off" data-ggp-fab="off" data-ggp-app="App Open Counts">
   <div class="ggp-back"><a href="https://geezer-geek-pilot-control-panel.netlify.app/" data-es="&larr; Volver a las apps de GeezerGeek Pilot">&larr; Back to GeezerGeek Pilot Apps</a></div>
   <div class="ggp-credit">Wayne McClelland (<a href="https://geezer-geek-pilot-control-panel.netlify.app/airports/" target="_blank" rel="noopener" data-es="aeropuertos visitados">airports visited</a>), <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a></div>
@@ -600,11 +673,131 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
     .catch(() => { chart.innerHTML = '<div class="hist-empty">Daily history unavailable right now.</div>'; });
 })();
 </script>
-<!-- GGP-FOOTER-JS START v1.20 · 11-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
+<script>
+/* v1.14: Where from (Control Panel /api/hit, footer v1.21). Reads only. */
+(() => {
+  const API = '../api/hit';
+  const fmt = n => n.toLocaleString();
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const NAMES = {
+    'geezer-geek-pilot-control-panel': 'GeezerGeek Pilot Apps (Control Panel)', 'claude-foreflight-primer': 'Claude + ForeFlight Primer',
+    'piston-ga-stats': 'GA Accident Stats', 'tracking-piston-ga-accidents': 'Tracking Piston GA Accidents',
+    'weather-history-probability': 'Weather History and Probability', 'digital-autopilots-quiz': 'Know the Score(board)? – a Quiz',
+    'tec-route-lookup': 'TEC Route Lookup', 'clearance-delivery': 'Clearance Delivery Trainer', 'atc-chair-fly-trainer': 'ATC Chair-Fly Trainer',
+    'days-flight-schedule': "Day's Flight Schedule", 'fuel-to-add': 'How Much Fuel to Add?', 'airfield-kml-builder': 'Mexican Airstrips for your EFB and Sim',
+    'calibrating-plan-to-actual': 'Calibrating your Plan to Actual Flight Data', 'emergency-airstrips-mexico': 'Planning Emergency Airstrips in Mexico',
+    'fly-the-route': 'Fly the Route — thru 3D Airspace', 'fly-the-approach-at-any-airport': 'Fly the Approach — at any Airport*',
+  };
+  const REF = { direct: 'Typed, bookmark or app', ggp: 'Another GeezerGeek app', facebook: 'Facebook', youtube: 'YouTube', google: 'Google',
+    search: 'Other search', x: 'X (Twitter)', ai: 'AI assistant', reddit: 'Reddit', instagram: 'Instagram', linkedin: 'LinkedIn', lnkd: 'LinkedIn' };
+  const DEV = { phone: 'Phone', tablet: 'Tablet', desktop: 'Computer', unknown: 'Unknown' };
+  const HS = { home: 'Home Screen icon', browser: 'Browser' };
+  const LANG = { en: 'English', es: 'Español' };
+  let regionName = cc => cc;
+  try { const dn = new Intl.DisplayNames(['en'], { type: 'region' }); regionName = cc => { try { return dn.of(cc) || cc; } catch (e) { return cc; } }; } catch (e) {}
+  const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => 0x1F1A5 + c.charCodeAt(0))) + ' ' : '';
+  const dmy = iso => { const [y, m, d] = iso.split('-'); return `${d}-${'JanFebMarAprMayJunJulAugSepOctNovDec'.substr((m - 1) * 3, 3)}-${y}`; };
+
+  const sel = document.getElementById('geoApp');
+  sel.innerHTML = '<option value="">All apps</option>' + Object.entries(NAMES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  let days = 30;
+
+  function list(el, items, label, opts = {}) {
+    const n = opts.limit || 8;
+    if (!items.length) { el.innerHTML = '<div class="empty">None yet</div>'; return; }
+    const max = opts.max || Math.max(1, ...items.map(x => x.visitors));
+    const draw = all => {
+      el.innerHTML = (all ? items : items.slice(0, n)).map(x => `<div class="row"><div class="name" title="${esc(label(x))}">${esc(label(x))}</div>
+        <div class="opens">${fmt(x.visitors)}</div><div class="bar"><i style="width:${(100 * x.visitors / max).toFixed(1)}%"></i></div>
+        <div class="meta">${fmt(x.opens)} ${x.unit || 'open'}${x.opens === 1 ? '' : 's'}</div></div>`).join('')
+        + (!all && items.length > n ? `<button type="button" class="more">Show all ${items.length}</button>` : '');
+      const more = el.querySelector('.more'); if (more) more.addEventListener('click', () => draw(true));
+    };
+    draw(false);
+  }
+
+  function load() {
+    document.getElementById('geoSum').textContent = 'Loading…';
+    fetch(`${API}?op=summary&days=${days}${sel.value ? '&app=' + encodeURIComponent(sel.value) : ''}`, { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(d => {
+        document.getElementById('geoRange').textContent = `${dmy(d.from)} to ${dmy(d.to)}`;
+        document.getElementById('geoSum').innerHTML = d.opens
+          ? `<b>${fmt(d.visitors)}</b> visitor${d.visitors === 1 ? '' : 's'} · <b>${fmt(d.opens)}</b> opens · <b>${fmt(d.firstOpens)}</b> first opens · from <b>${fmt(d.countries.length)}</b> countr${d.countries.length === 1 ? 'y' : 'ies'}`
+          : `Nothing counted yet${d.from === d.startDay ? ` (counting began ${dmy(d.startDay)})` : ''}.`;
+        list(document.getElementById('geoCountries'), d.countries, x => x.key === '??' ? 'Unknown' : flag(x.key) + regionName(x.key));
+        list(document.getElementById('geoRegions'), d.regions, x => `${flag(x.cc)}${x.name || x.sub || 'Unknown'}`);
+        // cities in two columns
+        const cEl = document.getElementById('geoCities');
+        const half = Math.ceil(Math.min(d.cities.length, 20) / 2);
+        cEl.innerHTML = '<div></div><div></div>';
+        const cl = x => `${flag(x.cc)}${x.city}${x.sub ? ', ' + x.sub : ''}`;
+        if (!d.cities.length) cEl.innerHTML = '<div class="empty">None yet</div>';
+        else { const cmax = d.cities[0].visitors; list(cEl.children[0], d.cities.slice(0, half), cl, { limit: 10, max: cmax }); list(cEl.children[1], d.cities.slice(half, 20), cl, { limit: 10, max: cmax }); }
+        list(document.getElementById('geoDev'), d.devices, x => DEV[x.key] || x.key);
+        list(document.getElementById('geoRef'), d.refs, x => REF[x.key] || x.key, { limit: 6 });
+        list(document.getElementById('geoHs'), d.homeScreen, x => HS[x.key] || x.key);
+        list(document.getElementById('geoLang'), d.lang, x => LANG[x.key] || x.key);
+        const SH = { sheet: 'Sent from the share sheet', copy: 'Link copied', email: 'Email opened', cancel: 'Tapped, then cancelled' };
+        const shares = d.shares || { outcomes: [], byApp: [] };
+        list(document.getElementById('geoShare'), shares.outcomes.map(x => ({ ...x, unit: 'tap' })), x => SH[x.key] || x.key);
+        list(document.getElementById('geoShareApp'), shares.byApp.map(x => ({ ...x, unit: 'share' })), x => NAMES[x.key] || x.key);
+        const ex = d.excluded || {}, out = Object.values(ex).reduce((s, n) => s + n, 0);
+        document.getElementById('geoOut').textContent = out
+          ? `Left out: ${fmt(out)} open${out === 1 ? '' : 's'} (${[['preview', 'previews or copies off the real site'], ['bot', 'automated browsers or link-preview robots'], ['unknown', 'not one of the apps']].filter(([k]) => ex[k]).map(([k, t]) => `${fmt(ex[k])} ${t}`).join(', ')}). The footer already skips most of these before they're sent.`
+          : '';
+      })
+      .catch(() => { document.getElementById('geoSum').textContent = "Where-from counts didn't answer. Try again later."; });
+  }
+  sel.addEventListener('change', load);
+  document.querySelectorAll('#geoDays button').forEach(b => b.addEventListener('click', () => {
+    days = +b.dataset.d;
+    document.querySelectorAll('#geoDays button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    load();
+  }));
+  load();
+})();
+</script>
+<!-- GGP-FOOTER-JS START v1.21 · 13-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (() => {
   if (window.__ggpFooter) return;
   window.__ggpFooter = true;
+  // v1.21 (Wayne, 13-Dec-2026): one sender for the Control Panel's /api/hit (App Conventions §6b). ev '' = this page was
+  // opened (sent with the Tally hits below); 'share-sheet' / 'share-copy' / 'share-email' / 'share-cancel' = how a tap on a
+  // Share pill (any .ggp-share button) ended. Sends the app's site name, a random id this browser keeps for this app (only
+  // a hash of it is stored), whether that id was just made, phone/tablet/desktop, Home Screen or browser, the referring
+  // site's host name and the language. Country, state and city come from Netlify's geolocation of the request; no address
+  // is stored. Sends nothing wherever window.ggpCount says not to count (previews, local copies, automation, ?ggp-me=1).
+  // On a Control Panel preview, ?ggp-count-test=1 sends to that preview's own /api/hit, which writes to a test store.
+  const ggpSend = (evName) => {
+    const gc = window.ggpCount || { ok: true };
+    const test = !gc.ok && gc.why === 'preview' && /[?&]ggp-count-test=1/.test(location.search);
+    if (!gc.ok && !test) return;
+    try {
+      let vid = '', fresh = 0;
+      try {
+        vid = localStorage.getItem('ggp-vid') || '';
+        if (!/^[0-9a-f]{16}$/.test(vid)) {
+          vid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+          localStorage.setItem('ggp-vid', vid);
+          fresh = !evName && localStorage.getItem('ggp-vid') === vid ? 1 : 0;
+        }
+      } catch (e) { vid = ''; }
+      const ua = navigator.userAgent || '';
+      const dev = (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Android/.test(ua) && !/Mobile/.test(ua))) ? 'tablet'
+        : /iPhone|iPod|Android|Mobile/.test(ua) ? 'phone' : 'desktop';
+      const hs = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 1 : 0;
+      let ref = '';
+      try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+      const body = JSON.stringify({ app: location.hostname.split('.')[0].replace(/^[a-z0-9-]+--/, ''), ev: evName, vid, fresh, dev, hs, ref,
+        es: window.ggpLang && window.ggpLang.es ? 1 : 0 });
+      const url = (test ? location.origin + '/' : 'https://geezer-geek-pilot-control-panel.netlify.app/') + 'api/hit';
+      // text/plain body, so no CORS preflight; sendBeacon also survives the page closing or the mail app taking over
+      if (!(navigator.sendBeacon && navigator.sendBeacon(url, body)))
+        fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors' }).catch(() => {});
+    } catch (e) { /* never block the app */ }
+  };
   // Every app's footer share button shares the Control Panel, not the app itself.
   // v1.15: shared from a Spanish page, the link carries ?lang=es (Spanish preview card, Control Panel opens in Spanish)
   const SHARE_URL   = 'https://geezer-geek-pilot-control-panel.netlify.app/' + (window.ggpLang && window.ggpLang.es ? '?lang=es' : '');
@@ -628,13 +821,15 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
     ev.preventDefault();
     if (navigator.share) {
       // v1.19: share sheet gets only title + link, so the message is just the preview card (Wayne, 10-Dec-2026); SHARE_TEXT stays for the email fallback
-      try { await navigator.share({ title: SHARE_TITLE, url: SHARE_URL }); return; }
-      catch (err) { if (err && err.name === 'AbortError') return; /* else fall through */ }
+      try { await navigator.share({ title: SHARE_TITLE, url: SHARE_URL }); ggpSend('share-sheet'); return; }
+      catch (err) { if (err && err.name === 'AbortError') { ggpSend('share-cancel'); return; } /* else fall through */ }
     }
     try {
       await navigator.clipboard.writeText(SHARE_URL);
       flash(btn);
+      ggpSend('share-copy');
     } catch (err) {
+      ggpSend('share-email');
       window.location.href = 'mailto:?subject=' + encodeURIComponent(SHARE_TITLE)
         + '&body=' + encodeURIComponent(SHARE_TEXT + ' ' + SHARE_URL);
     }
@@ -779,6 +974,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
     // v1.15: and, when the page opens in Spanish, wamware/ggp-es (opens in Spanish; its visitor = Spanish users)
     if (window.ggpLang && window.ggpLang.es)
       fetch('https://tally.yuki.sh/counters/wamware/ggp-es', { method: 'POST' }).catch(() => {});
+    ggpSend('');   // v1.21: where-from ping for this open (see ggpSend above)
   }
   // Open counter: shown only where the footer has #ggpCount (the Control Panel). Apps count silently.
   const countEl = document.getElementById('ggpCount');
