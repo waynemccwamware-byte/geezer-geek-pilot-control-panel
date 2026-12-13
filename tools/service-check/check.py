@@ -180,6 +180,11 @@ def main(argv):
     ok = status == 200 and body.startswith('%PDF')
     add('App functions', 'Control Panel (reference: Reference Materials as PDF)', ok,
         'PDF served' if ok else f'HTTP {status}, not a PDF (export failed, fell back to /preview?)')
+    # 13-Dec-2026 (Control Panel v1.53, footer v1.21): where-from counts. op=health lists today's opens (reads only).
+    status, d = get_json('https://geezer-geek-pilot-control-panel.netlify.app/api/hit?op=health')
+    ok = bool(d) and d.get('ok') is True and isinstance(d.get('opensToday'), int)
+    add('App functions', 'Control Panel (api/hit: where-from counts)', ok,
+        f"{d.get('opensToday')} opens so far on {d.get('today')} (Pacific)" if ok else f"HTTP {status}, {(d or {}).get('error') or 'storage unavailable'}")
     # v1.24: the installed Control Panel app opens it from the main-branch alias (another host, so iOS leaves the app)
     status, body = get('https://main--geezer-geek-pilot-control-panel.netlify.app/reference')
     ok = status == 200 and body.startswith('%PDF')
