@@ -87,8 +87,8 @@
   async function oaip(T){ try { return ((await json(FN('apt-oaip', { f: 'ca_apt', q: T }))).features || []).map(oaipRow).filter(r => r.code); } catch (e){ return []; } }
   const oaRow = a => ({ code: a.icao || a.local || a.gps || a.ident, icao: /^[A-Z]{4}$/.test(a.icao || '') ? a.icao : '', ident: a.ident, name: a.name,
     city: a.muni || '', st: '', country: a.country, lat: a.lat, lon: a.lon, type: a.type, src: 'OurAirports' });
-  async function oaName(q){ try { return ((await json(FN('apt-oa', { q }))).rows || []).map(oaRow); } catch (e){ return []; } }
-  async function oaId(id){ try { const d = await json(FN('apt-oa', { id })); return d && d.found && d.airport ? [Object.assign(oaRow(d.airport), { exactOA: true })] : []; } catch (e){ return []; } }
+  async function oaName(q){ try { return ((await json(FN('apt-oa', { q, v: 2 }))).rows || []).map(oaRow); } catch (e){ return []; } }
+  async function oaId(id){ try { const d = await json(FN('apt-oa', { id, v: 2 })); return d && d.found && d.airport ? [Object.assign(oaRow(d.airport), { exactOA: true })] : []; } catch (e){ return []; } }
   let afacP = null;
   function afac(){
     return afacP || (afacP = json(FN('apt-afac', {}), 40000).then(d => (d.rows || []).map(r => {
