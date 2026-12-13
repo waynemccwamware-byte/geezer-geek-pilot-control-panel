@@ -48,7 +48,9 @@
   const json = async (url, ms) => { const r = await tfetch(url, ms); if (!r.ok) throw new Error(r.status); return r.json(); };
 
   // ---------- sources ----------
-  let faaProxy = false;
+  let faaProxy = false, faaFailed = false;
+  // The FAA's ArcGIS service has a shared per-minute quota (it answered "Too many requests" 10 and 13-Dec-2026). Then the
+  // FAA part of a search is skipped (OurAirports has the same US airports) and that search isn't cached.
   async function adds(params){
     const qs = new URLSearchParams(Object.assign({ f: 'geojson', outSR: '4326' }, params)).toString();
     for (let k = 0; k < 3; k++){
@@ -58,6 +60,7 @@
       } catch (e){ if (!faaProxy && !(e && e.name === 'AbortError')){ faaProxy = true; k--; continue; } }
       await new Promise(ok => setTimeout(ok, 800 * (k + 1)));
     }
+    faaFailed = true;
     return { features: [] };
   }
   const FAA_FIELDS = 'IDENT,ICAO_ID,NAME,SERVCITY,STATE,PRIVATEUSE,TYPE_CODE,IAPEXISTS';
@@ -101,6 +104,7 @@
     const key = T;
     let all = cache.get(key);
     if (!all){
+      faaFailed = false;
       const isCode = /^[A-Z0-9-]{2,8}$/.test(T), letters = (T.match(/[A-Z]/g) || []).length;
       const words = T.split(' ').filter(w => w.length > 1 || T.length <= 2).slice(0, 4);
       const des = T.replace(/^X(?=[A-Z0-9]{3}$)/, '');
@@ -119,11 +123,15 @@
       [...f, ...c, ...afCode, ...afName, ...oa].forEach(r => { if (!r.code || keys(r).some(k => seen.has(k))) return; keys(r).forEach(k => seen.add(k)); rows.push(r); });
       const exact = r => r.code === T || r.ident === T || r.icao === T || (r.src === 'AFAC' && r.des === des) || (r.exactOA && r.code === T);
       const SRC = { FAA: 0, openAIP: 1, AFAC: 1.5, OurAirports: 2 };
-      const score = r => (exact(r) ? 0 : 100) + (fold(r.name).startsWith(T) || fold(r.city).startsWith(T) ? 0 : 10) + (NA[r.country] ? 0 : 6) + (r.iap ? 0 : 3) + SRC[r.src];
+      // how much of an airport: FAA by instrument approach; OurAirports by its type (large, medium, small; heliports,
+      // seaplane bases and closed fields last), so Brown Field Municipal (KSDM) comes before private strips called Brown Field
+      const OAT = { large_airport: 0, medium_airport: 1, small_airport: 4, seaplane_base: 8, balloonport: 8, heliport: 10, closed: 12 };
+      const size = r => r.src === 'FAA' ? (r.iap ? 0 : 3) : r.src === 'OurAirports' ? (OAT[r.type] != null ? OAT[r.type] : 6) : 4;
+      const score = r => (exact(r) ? 0 : 100) + (fold(r.name).startsWith(T) || fold(r.city).startsWith(T) ? 0 : 10) + (NA[r.country] ? 0 : 20) + size(r) + SRC[r.src];
       // a 3-letter AFAC designator typed (SQA) puts the airstrip ahead of an airport that only shares it as another code
       rows.sort((a, b) => score(a) - score(b) || String(a.name).localeCompare(String(b.name)));
       all = rows.slice(0, 30);
-      cache.set(key, all);
+      if (!faaFailed) cache.set(key, all);
     }
     return (opts.filter ? all.filter(opts.filter) : all).slice(0, opts.max || 12);
   }
