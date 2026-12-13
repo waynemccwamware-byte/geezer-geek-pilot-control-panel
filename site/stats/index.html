@@ -350,7 +350,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
 </head>
 <body>
 <div class="rig">
-  <div class="callsign-row"><h1>App Open Counts</h1><span class="ver mono">v1.14</span></div>
+  <div class="callsign-row"><h1>App Open Counts</h1><span class="ver mono">v1.15</span></div>
   <p class="purpose-line"><span class="purpose-label">Purpose:</span> How many times each GeezerGeek Pilot app has been opened, and by how many visitors, each list most first. Reading these numbers doesn't add to them.</p>
 
   <!-- v1.12 (Wayne, 28-Nov-2026): Per day chart moved to the top; grey notes stay at the very bottom -->
@@ -629,7 +629,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
   function draw() {
     const color = (APPS.find(a => a[0] === sel.value) || [, , '#f5a623'])[2];
     const subs = sel.value === SUBS;
-    document.querySelector('.seg').style.visibility = subs ? 'hidden' : '';
+    document.querySelector('.hist .seg').style.visibility = subs ? 'hidden' : '';
     const B = bars(), what = subs ? 'email subscribers' : measure ? 'new visitors' : 'opens';
     if (!B.length) {
       chart.innerHTML = `<div class="hist-empty">${subs ? 'Subscriber history starts with the nightly reading after 27-Nov-2026.' : `History starts ${rows.length ? dayOf(rows[0].t) : '12-Nov-2026'}. The first bar appears after the next nightly reading.`}</div>`;
@@ -683,9 +683,10 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
   }
 
   sel.addEventListener('change', draw);
-  document.querySelectorAll('.seg button').forEach(btn => btn.addEventListener('click', () => {
+  // v1.15: scoped to the Per day panel (v1.14's Where from has its own .seg, whose buttons had set measure to NaN)
+  document.querySelectorAll('.hist .seg button').forEach(btn => btn.addEventListener('click', () => {
     measure = +btn.dataset.m;
-    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+    document.querySelectorAll('.hist .seg button').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
     draw();
   }));
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
