@@ -1,4 +1,5 @@
-/* GeezerGeek Pilot shared airport entry (App Conventions §3j), v1.0, 13-Dec-2026
+/* GeezerGeek Pilot shared airport entry (App Conventions §3j), v1.1, 13-Dec-2026
+ * v1.1 (13-Dec-2026, Wayne): a clear (×) button inside the right end of every airport field while it has text
  *
  * The ONE copy, served by the Control Panel at
  *   https://geezer-geek-pilot-control-panel.netlify.app/ggp-airport.js
@@ -36,6 +37,9 @@
  * names, under the field; arrows / Enter / Tab / Escape; the app's airport changes only on a pick, on Enter, or on leaving the
  * field (an ident is kept, words go back to the airport it had); the field's text is selected when it's entered, so typing
  * replaces it; nothing a password manager takes for a login or contact field.
+ * Clear button (v1.1): an × inside the right end of the field whenever it holds text. A tap empties the field and puts the
+ * cursor in it (keyboard up), exactly as if the text had been deleted: type a new airport, or leave it empty to clear the
+ * app's airport. It is an absolutely placed sibling of the input, so it never changes an app's layout.
  */
 (function () {
   if (window.GGPAirport) return;
@@ -157,7 +161,13 @@
 .ggpa-i .c{ font:600 13px 'IBM Plex Mono', monospace; color:var(--amber, #f5a623); min-width:44px; }
 .ggpa-i .m{ grid-column:2; color:var(--text-muted, #8b95a5); font-size:11.5px; }
 .ggpa-i.on, .ggpa-i:hover{ background:rgba(245,166,35,.12); }
-.ggpa-h{ padding:6px 12px; color:var(--text-muted, #8b95a5); font-size:12px; }`;
+.ggpa-h{ padding:6px 12px; color:var(--text-muted, #8b95a5); font-size:12px; }
+.ggpa-x{ position:absolute; z-index:2; width:22px; height:22px; margin:0; padding:0; border:0; border-radius:50%; cursor:pointer;
+  background:var(--text-muted, #8b95a5); color:var(--bg-panel, #1b222c); font:700 15px/22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  text-align:center; opacity:.75; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.ggpa-x:hover{ opacity:1; }
+.ggpa-x::after{ content:''; position:absolute; inset:-9px; }   /* a bigger target for a finger */
+.ggpa-x[hidden]{ display:none; }`;
   let styled = false;
   const style = () => { if (styled) return; styled = true; const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); };
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -177,6 +187,31 @@
     inp.setAttribute('data-1p-ignore', ''); inp.setAttribute('data-bwignore', ''); inp.setAttribute('data-lpignore', 'true'); inp.setAttribute('data-form-type', 'other');
     if (!inp.title) inp.title = 'Airport: KSBA, SBA, L52, 0CA3, MMLT, an AFAC airstrip (XSQA or SQA), or the airport or city in words; pick it from the list';
     let box = null, items = [], on = -1, tok = 0, timer = 0, typed = false, was = '';
+    // ---- clear (×) button ----
+    const X = 22, xb = document.createElement('button');
+    xb.type = 'button'; xb.className = 'ggpa-x'; xb.tabIndex = -1; xb.textContent = '×'; xb.hidden = true;
+    xb.setAttribute('aria-label', ES ? 'Borrar aeropuerto' : 'Clear airport'); xb.title = ES ? 'Borrar' : 'Clear';
+    inp.insertAdjacentElement('afterend', xb);
+    { const pr = parseFloat(getComputedStyle(inp).paddingRight) || 0; if (pr < X + 8) inp.style.paddingRight = (X + 8) + 'px'; }
+    const xPlace = () => {
+      const show = !!inp.value && !inp.disabled && !inp.readOnly && inp.getClientRects().length > 0;
+      xb.hidden = !show; if (!show) return;
+      const r = inp.getBoundingClientRect(), b = xb.getBoundingClientRect();
+      // move by the difference, so it lands right whatever the containing block is
+      xb.style.left = ((parseFloat(xb.style.left) || 0) + (r.right - X - 6) - b.left) + 'px';
+      xb.style.top = ((parseFloat(xb.style.top) || 0) + (r.top + (r.height - X) / 2) - b.top) + 'px';
+    };
+    xb.addEventListener('pointerdown', e => e.preventDefault());   // keep the field's focus (and the keyboard)
+    xb.addEventListener('mousedown', e => e.preventDefault());
+    xb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation();
+      close(); inp.value = ''; typed = true; xPlace(); inp.focus(); });
+    if (window.ResizeObserver) new ResizeObserver(xPlace).observe(inp);
+    ['input', 'focus', 'blur', 'change'].forEach(ev => inp.addEventListener(ev, () => setTimeout(xPlace, 0)));
+    addEventListener('resize', xPlace);
+    // apps also set the field's text from code (a sample-airport button, a restored plan): catch those too
+    { const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+      try { Object.defineProperty(inp, 'value', { configurable: true, get(){ return d.get.call(this); }, set(v){ d.set.call(this, v); setTimeout(xPlace, 0); } }); } catch (e){} }
+    setTimeout(xPlace, 0);
     const place = () => { if (!box) return; const r = inp.getBoundingClientRect(); box.style.left = Math.max(4, Math.min(r.left, innerWidth - box.offsetWidth - 4)) + 'px'; box.style.top = (r.bottom + 3) + 'px'; box.style.minWidth = Math.max(260, r.width) + 'px'; };
     const close = () => { tok++; clearTimeout(timer); if (box){ box.remove(); box = null; } items = []; on = -1; inp.setAttribute('aria-expanded', 'false'); };
     const hi = () => box && box.querySelectorAll('.ggpa-i').forEach((el, i) => { el.classList.toggle('on', i === on); if (i === on) el.scrollIntoView({ block: 'nearest' }); });
@@ -200,7 +235,7 @@
       if (my !== tok || document.activeElement !== inp) return;
       draw(rows, rows.length ? '' : (ES ? 'No se encontró ningún aeropuerto' : 'No airport found'));
     }
-    function done(code, row){ typed = false; inp.value = code; close(); if (opts.set) opts.set(code, row || null); }
+    function done(code, row){ typed = false; inp.value = code; close(); if (opts.set) opts.set(code, row || null); xPlace(); }
     function pick(r){ if (r){ done(r.code, r); inp.blur(); } }   // leave the field, so the next tap selects its text again
     function commit(){
       if (!typed) return;
@@ -219,8 +254,8 @@
     });
     inp.addEventListener('blur', () => setTimeout(() => { close(); commit(); }, 150));
     addEventListener('scroll', place, { passive: true }); addEventListener('resize', place);
-    return { close, refresh: () => { inp.value = opts.get ? (opts.get() || '') : inp.value; } };
+    return { close, refresh: () => { inp.value = opts.get ? (opts.get() || '') : inp.value; xPlace(); } };
   }
 
-  window.GGPAirport = { attach, search, lookup, afac, version: '1.0' };
+  window.GGPAirport = { attach, search, lookup, afac, version: '1.1' };
 })();
