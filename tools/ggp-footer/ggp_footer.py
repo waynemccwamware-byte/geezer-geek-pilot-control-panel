@@ -55,8 +55,9 @@ SHARE_TEXT = 'Planning, weather, ATC-practice and safety tools for GA pilots, fr
 SITES = ['geezer-geek-pilot-control-panel', 'weather-history-probability', 'digital-autopilots-quiz', 'tec-route-lookup',
          'atc-chair-fly-trainer', 'days-flight-schedule', 'fuel-to-add', 'clearance-delivery', 'piston-ga-stats',
          'claude-foreflight-primer', 'airfield-kml-builder', 'emergency-airstrips-mexico',
-         'tracking-piston-ga-accidents', 'fly-the-route',
-         'fly-the-approach-at-any-airport']   # <name>.netlify.app (v1.16: + tracking-piston-ga-accidents; v1.21: + the two Fly apps)
+         'tracking-piston-ga-accidents', 'calibrating-plan-to-actual', 'fly-the-route',
+         'fly-the-approach-at-any-airport']   # <name>.netlify.app (v1.16: + tracking-piston-ga-accidents; v1.21: + Calibrating
+                                              # and the two Fly apps, so the author's "don't count me" mark reaches them too)
 ES = {
     'back': '&larr; Volver a las apps de GeezerGeek Pilot',
     'airports': 'aeropuertos visitados',
@@ -134,7 +135,10 @@ APPS = {
 # window.ggpCount = {ok, why}. Not counted: a page off its production site (deploy/branch previews have "--" in the host
 # name; local copies, file:// and other hosts), a browser driven by automation (navigator.webdriver: Playwright, Selenium,
 # the headless checks Claude runs while building), and a browser its owner has marked with ?ggp-me=1 (undo with ?ggp-me=0;
-# kept per app, since each app is its own site). On those pages every Tally POST (each app's own counter, ggp-all, ggp-es)
+# kept per app, since each app is its own site, but carried on links between the apps: once a browser is marked, every link
+# to another app in the suite, the ‹ All Apps › nav included, adds ?ggp-me=1, so the app it opens marks itself too. The
+# Open Counts page has a tickbox for it on the Control Panel's site. The ?ggp-me= in the address is then taken out of the
+# address bar, so a copied address doesn't pass the mark on). On those pages every Tally POST (each app's own counter, ggp-all, ggp-es)
 # is turned into a GET, which only reads, so nothing is added and any shown count still appears; and the footer sends no
 # where-from ping. One shim here instead of an edit in each app's own counter code.
 COUNT_GUARD = r'''
@@ -144,12 +148,18 @@ COUNT_GUARD = r'''
   try {
     var me = new URLSearchParams(location.search).get('ggp-me');
     if (me === '1') localStorage.setItem('ggp-me', '1'); else if (me === '0') localStorage.removeItem('ggp-me');
+    if (me !== null && history.replaceState) {
+      var a = new URL(location.href); a.searchParams.delete('ggp-me');
+      history.replaceState(history.state, '', a.pathname + a.search + a.hash);
+    }
     if (localStorage.getItem('ggp-me') === '1') why = 'me';
   } catch (e) {}
   if (location.protocol !== 'https:' || !/\.netlify\.app$/.test(h)) why = 'local';
   else if (h.indexOf('--') >= 0) why = 'preview';
   else if (navigator.webdriver) why = 'automated';
-  window.ggpCount = { ok: !why, why: why };
+  var mine = false;
+  try { mine = localStorage.getItem('ggp-me') === '1'; } catch (e) {}
+  window.ggpCount = { ok: !why, why: why, me: mine };
   if (!why || !window.fetch) return;
   var f = window.fetch;
   window.fetch = function (input, init) {
@@ -184,11 +194,13 @@ LANG_CORE = r'''
               es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'] };
   var ATTRS = ['title', 'placeholder', 'aria-label', 'alt', 'value', 'content'];
   var ours = function (host) { return SITES.indexOf(host.replace(/\.netlify\.app$/, '').replace(/^[a-z0-9-]+--/, '')) >= 0 && /\.netlify\.app$/.test(host); };
+  var markOnly = false;
   var withLang = function (href) {
     try {
       var u = new URL(href, location.href);
       if (!/^https?:$/.test(u.protocol) || !ours(u.hostname)) return href;
-      u.searchParams.set('lang', lang);
+      if (explicit || !markOnly) u.searchParams.set('lang', lang);
+      if (window.ggpCount && window.ggpCount.me) u.searchParams.set('ggp-me', '1');   // footer v1.21: the author's mark travels
       return u.toString();
     } catch (e) { return href; }
   };
@@ -250,13 +262,16 @@ LANG_CORE = r'''
     var b = t && t.closest('.ggp-lang-switch [data-ggp-lang]');
     if (b) { ev.preventDefault(); G.set(b.getAttribute('data-ggp-lang')); return; }
     // carry the choice to the suite's other sites (each keeps its own storage)
-    var a = explicit && t && t.closest('a[href]');
-    if (a) { var h = withLang(a.href); if (h !== a.href) a.href = h; }
+    var carry = explicit || (window.ggpCount && window.ggpCount.me);
+    var a = carry && t && t.closest('a[href]');
+    if (a) { markOnly = true; var h = withLang(a.href); markOnly = false; if (h !== a.href) a.href = h; }
   }, true);
   var links = function () {
-    if (!explicit) return;
+    if (!explicit && !(window.ggpCount && window.ggpCount.me)) return;
+    markOnly = true;
     var as = document.querySelectorAll('a[href]');
     for (var i = 0; i < as.length; i++) { var h = withLang(as[i].href); if (h !== as[i].href) as[i].href = h; }
+    markOnly = false;
   };
   document.addEventListener('DOMContentLoaded', function () { G.apply(); mark(); links(); });
   G.mark = mark;

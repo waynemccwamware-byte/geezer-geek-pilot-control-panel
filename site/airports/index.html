@@ -124,12 +124,18 @@ body.embed .panel{margin-top:8px}
   try {
     var me = new URLSearchParams(location.search).get('ggp-me');
     if (me === '1') localStorage.setItem('ggp-me', '1'); else if (me === '0') localStorage.removeItem('ggp-me');
+    if (me !== null && history.replaceState) {
+      var a = new URL(location.href); a.searchParams.delete('ggp-me');
+      history.replaceState(history.state, '', a.pathname + a.search + a.hash);
+    }
     if (localStorage.getItem('ggp-me') === '1') why = 'me';
   } catch (e) {}
   if (location.protocol !== 'https:' || !/\.netlify\.app$/.test(h)) why = 'local';
   else if (h.indexOf('--') >= 0) why = 'preview';
   else if (navigator.webdriver) why = 'automated';
-  window.ggpCount = { ok: !why, why: why };
+  var mine = false;
+  try { mine = localStorage.getItem('ggp-me') === '1'; } catch (e) {}
+  window.ggpCount = { ok: !why, why: why, me: mine };
   if (!why || !window.fetch) return;
   var f = window.fetch;
   window.fetch = function (input, init) {
@@ -144,7 +150,7 @@ body.embed .panel{margin-top:8px}
 
 (function () {
   if (window.ggpLang) return;
-  var KEY = 'ggp-lang', I18N = false, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents','fly-the-route','fly-the-approach-at-any-airport'];
+  var KEY = 'ggp-lang', I18N = false, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents','calibrating-plan-to-actual','fly-the-route','fly-the-approach-at-any-airport'];
   var q = null, saved = null, lang, explicit = false;
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
   try { saved = localStorage.getItem(KEY); } catch (e) {}
@@ -162,11 +168,13 @@ body.embed .panel{margin-top:8px}
               es: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'] };
   var ATTRS = ['title', 'placeholder', 'aria-label', 'alt', 'value', 'content'];
   var ours = function (host) { return SITES.indexOf(host.replace(/\.netlify\.app$/, '').replace(/^[a-z0-9-]+--/, '')) >= 0 && /\.netlify\.app$/.test(host); };
+  var markOnly = false;
   var withLang = function (href) {
     try {
       var u = new URL(href, location.href);
       if (!/^https?:$/.test(u.protocol) || !ours(u.hostname)) return href;
-      u.searchParams.set('lang', lang);
+      if (explicit || !markOnly) u.searchParams.set('lang', lang);
+      if (window.ggpCount && window.ggpCount.me) u.searchParams.set('ggp-me', '1');   // footer v1.21: the author's mark travels
       return u.toString();
     } catch (e) { return href; }
   };
@@ -228,13 +236,16 @@ body.embed .panel{margin-top:8px}
     var b = t && t.closest('.ggp-lang-switch [data-ggp-lang]');
     if (b) { ev.preventDefault(); G.set(b.getAttribute('data-ggp-lang')); return; }
     // carry the choice to the suite's other sites (each keeps its own storage)
-    var a = explicit && t && t.closest('a[href]');
-    if (a) { var h = withLang(a.href); if (h !== a.href) a.href = h; }
+    var carry = explicit || (window.ggpCount && window.ggpCount.me);
+    var a = carry && t && t.closest('a[href]');
+    if (a) { markOnly = true; var h = withLang(a.href); markOnly = false; if (h !== a.href) a.href = h; }
   }, true);
   var links = function () {
-    if (!explicit) return;
+    if (!explicit && !(window.ggpCount && window.ggpCount.me)) return;
+    markOnly = true;
     var as = document.querySelectorAll('a[href]');
     for (var i = 0; i < as.length; i++) { var h = withLang(as[i].href); if (h !== as[i].href) as[i].href = h; }
+    markOnly = false;
   };
   document.addEventListener('DOMContentLoaded', function () { G.apply(); mark(); links(); });
   G.mark = mark;
