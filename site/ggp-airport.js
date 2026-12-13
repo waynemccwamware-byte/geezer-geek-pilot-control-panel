@@ -1,4 +1,4 @@
-/* GeezerGeek Pilot shared airport entry (App Conventions §3j), v1.0, 13-Dec-2026
+/* GeezerGeek Pilot shared airport entry (App Conventions §3j), v1.1, 13-Dec-2026 (v1.0 same day)
  *
  * The ONE copy, served by the Control Panel at
  *   https://geezer-geek-pilot-control-panel.netlify.app/ggp-airport.js
@@ -28,9 +28,12 @@
  *     placeholder: 'KSBA, LFLJ, Loreto…', // optional: examples in place of the label (still nothing like "name"/"ident")
  *     lang: 'es',                         // optional: the list's own few words in Spanish
  *     extra: async text => [rows],        // optional: the app's own matches, listed first (same row shape)
+ *     decorate: async rows => rows,       // v1.1, optional: add r.note (shown after the place) — Fly the Route: longest runway, NM
+ *     more: async (rows, text) => ({ head, rows }),  // v1.1, optional: a second section under the matches (Fly the Route: nearby airports)
+ *     focusList: async () => ({ rows, more }),       // v1.1, optional: what to list when the field is entered holding an airport
  *   });
  *   GGPAirport.search(text, opts) -> Promise<rows>;  GGPAirport.lookup(code) -> Promise<row|null>;  GGPAirport.afac() -> Promise<AFAC rows>
- * Row: { code, name, city, st, country (ISO 2), lat, lon, src: 'FAA'|'openAIP'|'AFAC'|'OurAirports', iap, priv, type }
+ * Row: { code, name, city, st, country (ISO 2), lat, lon, src: 'FAA'|'openAIP'|'AFAC'|'OurAirports', iap, priv, type, gid (FAA, v1.1), note }
  *
  * Behaviour (Wayne, 13-Dec-2026: "act like Fly the Route"): text stays as typed (no forced capitals); one list of idents and
  * names, under the field; arrows / Enter / Tab / Escape; the app's airport changes only on a pick, on Enter, or on leaving the
@@ -66,12 +69,12 @@
     faaFailed = true;
     return { features: [] };
   }
-  const FAA_FIELDS = 'IDENT,ICAO_ID,NAME,SERVCITY,STATE,PRIVATEUSE,TYPE_CODE,IAPEXISTS';
+  const FAA_FIELDS = 'GLOBAL_ID,IDENT,ICAO_ID,NAME,SERVCITY,STATE,PRIVATEUSE,TYPE_CODE,IAPEXISTS';
   const PUBLIC = "PRIVATEUSE = 0 AND TYPE_CODE = 'AD' AND OPERSTATUS = 'OPERATIONAL'";
   const sq = t => t.replace(/'/g, "''");
   const faaRow = f => { const q = f.properties || {}, g = f.geometry && f.geometry.coordinates;
     return { code: q.ICAO_ID || q.IDENT, icao: q.ICAO_ID || '', ident: q.IDENT, name: tc(q.NAME), city: tc(q.SERVCITY), st: q.STATE || '', country: 'US',
-      lat: g ? g[1] : null, lon: g ? g[0] : null, iap: +q.IAPEXISTS === 1, priv: +q.PRIVATEUSE === 1, type: q.TYPE_CODE, src: 'FAA' }; };
+      lat: g ? g[1] : null, lon: g ? g[0] : null, iap: +q.IAPEXISTS === 1, priv: +q.PRIVATEUSE === 1, type: q.TYPE_CODE, gid: q.GLOBAL_ID, src: 'FAA' }; };
   async function faa(T, isCode, words){
     const lid = T.length === 4 && T[0] === 'K' ? T.slice(1) : T;
     const like = words.map(w => `(UPPER(NAME) LIKE '%${sq(w)}%' OR UPPER(SERVCITY) LIKE '%${sq(w)}%')`).join(' AND ');
@@ -163,7 +166,7 @@
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const SRCNAME = { AFAC: 'AFAC airstrip', OurAirports: '' };
   const sub = r => [r.city ? r.city + (r.st ? ', ' + r.st : '') : r.st, NA[r.country] ? (r.country === 'US' ? '' : ({ CA: 'Canada', MX: 'Mexico' })[r.country]) : r.country,
-    r.priv ? 'private' : '', SRCNAME[r.src] || ''].filter(Boolean).join(' · ');
+    r.priv ? 'private' : '', SRCNAME[r.src] || '', r.note || ''].filter(Boolean).join(' · ');
   const isIdent = v => /^[A-Za-z0-9]{3,4}$/.test(v) || (/^[A-Za-z0-9-]{5,8}$/.test(v) && /[0-9-]/.test(v));
 
   function attach(inp, opts){
@@ -180,12 +183,14 @@
     const place = () => { if (!box) return; const r = inp.getBoundingClientRect(); box.style.left = Math.max(4, Math.min(r.left, innerWidth - box.offsetWidth - 4)) + 'px'; box.style.top = (r.bottom + 3) + 'px'; box.style.minWidth = Math.max(260, r.width) + 'px'; };
     const close = () => { tok++; clearTimeout(timer); if (box){ box.remove(); box = null; } items = []; on = -1; inp.setAttribute('aria-expanded', 'false'); };
     const hi = () => box && box.querySelectorAll('.ggpa-i').forEach((el, i) => { el.classList.toggle('on', i === on); if (i === on) el.scrollIntoView({ block: 'nearest' }); });
-    function draw(rows, msg){
+    function draw(rows, msg, more){
       if (!box){ box = document.createElement('div'); box.className = 'ggpa-list'; box.setAttribute('role', 'listbox'); document.body.appendChild(box);
         box.addEventListener('mousedown', e => { const el = e.target.closest('.ggpa-i'); if (el){ e.preventDefault(); pick(items[+el.dataset.i]); } }); }
-      items = rows || [];
-      box.innerHTML = msg ? `<div class="ggpa-h">${esc(msg)}</div>` : items.map((r, i) =>
-        `<div class="ggpa-i" role="option" data-i="${i}"><span class="c">${esc(r.code)}</span><span class="n">${esc(r.name)}</span><span></span><span class="m">${esc(sub(r))}</span></div>`).join('');
+      items = (rows || []).slice(); const ext = more && more.rows && more.rows.length ? more.rows : [];
+      const line = (r, i) => `<div class="ggpa-i" role="option" data-i="${i}"><span class="c">${esc(r.code)}</span><span class="n">${esc(r.name)}</span><span></span><span class="m">${esc(sub(r))}</span></div>`;
+      box.innerHTML = msg ? `<div class="ggpa-h">${esc(msg)}</div>` : items.map(line).join('')
+        + (ext.length ? (more.head ? `<div class="ggpa-h">${esc(more.head)}</div>` : '') + ext.map((r, j) => line(r, items.length + j)).join('') : '');
+      if (!msg) items = items.concat(ext);
       inp.setAttribute('aria-expanded', 'true'); on = items.length ? 0 : -1; hi(); place();
     }
     async function run(){
@@ -196,9 +201,15 @@
       try {
         const [mine, ours] = await Promise.all([opts.extra ? opts.extra(v).catch(() => []) : [], search(v, { filter: opts.filter, afac: opts.afac })]);
         const seen = new Set(), id = r => (r.country || '') + ':' + (r.ident || r.code); rows = [...mine, ...ours].filter(r => r.code && !seen.has(id(r)) && seen.add(id(r))).slice(0, 12);
+        if (opts.decorate) rows = (await opts.decorate(rows).catch(() => rows)) || rows;
       } catch (e){}
       if (my !== tok || document.activeElement !== inp) return;
       draw(rows, rows.length ? '' : (ES ? 'No se encontró ningún aeropuerto' : 'No airport found'));
+      if (opts.more && rows.length){ const m = await opts.more(rows, v).catch(() => null); if (m && my === tok && document.activeElement === inp) draw(rows, '', m); }
+    }
+    async function showFocus(){   // v1.1: entered holding an airport: the app's list (Fly the Route: it, and the airports near it)
+      const my = ++tok; const f = await opts.focusList().catch(() => null);
+      if (f && f.rows && f.rows.length && my === tok && document.activeElement === inp && !typed) draw(f.rows, '', f.more);
     }
     function done(code, row){ typed = false; inp.value = code; close(); if (opts.set) opts.set(code, row || null); }
     function pick(r){ if (r){ done(r.code, r); inp.blur(); } }   // leave the field, so the next tap selects its text again
@@ -209,7 +220,7 @@
       if (isIdent(v)) return done(v.toUpperCase(), null);
       typed = false; inp.value = was; close();   // words, nothing picked: back to the airport it had
     }
-    inp.addEventListener('focus', () => { was = opts.get ? (opts.get() || '') : inp.value; setTimeout(() => { try { inp.select(); } catch (e){} }, 0); });
+    inp.addEventListener('focus', () => { was = opts.get ? (opts.get() || '') : inp.value; setTimeout(() => { try { inp.select(); } catch (e){} }, 0); if (opts.focusList && was) showFocus(); });
     inp.addEventListener('input', () => { typed = true; clearTimeout(timer); timer = setTimeout(run, 250); });
     inp.addEventListener('keydown', e => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ if (!items.length) return; e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; hi(); }
@@ -222,5 +233,5 @@
     return { close, refresh: () => { inp.value = opts.get ? (opts.get() || '') : inp.value; } };
   }
 
-  window.GGPAirport = { attach, search, lookup, afac, version: '1.0' };
+  window.GGPAirport = { attach, search, lookup, afac, version: '1.1' };
 })();
