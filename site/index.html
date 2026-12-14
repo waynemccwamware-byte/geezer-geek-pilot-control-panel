@@ -659,7 +659,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.53</span>
+        <span class="ver mono">v1.54</span>
       </div>
     </div>
     <div class="intro">
@@ -1259,6 +1259,26 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
+
+  // v1.54 (14-Dec-2026, Wayne): an iPhone home-screen web app doesn't reload when you come back to it (after an app's
+  // Share sheet / iMessage, another app, a day away), so it could show a Control Panel older than the one deployed.
+  // On each return (at most once a minute) fetch the page fresh and reload if its version line differs from this one.
+  (() => {
+    const mine = () => (document.querySelector('.ver.mono') || {}).textContent || '';
+    let lastCheck = Date.now(), busy = false;
+    async function check(){
+      if (busy || document.visibilityState !== 'visible' || Date.now() - lastCheck < 60000) return;
+      busy = true; lastCheck = Date.now();
+      try {
+        const r = await fetch(location.pathname + '?fresh=' + Date.now(), { cache: 'no-store' });
+        if (r.ok){ const m = (await r.text()).match(/<span class="ver mono">([^<]+)<\/span>/);
+          if (m && mine() && m[1].trim() !== mine().trim()) location.reload(); }
+      } catch (e) {} finally { busy = false; }
+    }
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('pageshow', (e) => { if (e.persisted){ lastCheck = 0; check(); } });
+    window.addEventListener('focus', check);
+  })();
 </script>
 <script>
   // --- "New" group: after data-new-until the group takes its permanent label, and the badge and animation go away.
@@ -1545,6 +1565,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
 </script>
 </body>
 </html>
+<!-- v1.54 (14-Dec-2026): the home-screen Control Panel checks for a newer deployed version whenever you come back to it (after an app's Share sheet and iMessage, switching apps, etc.) and reloads if there is one; before, iOS showed the old page it had kept in memory (Wayne). -->
 <!-- v1.49 (10-Dec-2026): Fly the Route — thru 3D Airspace card added to Time, Route & Fuel Planning as its third card (row-3; static card, not in New yet, no animation; Wayne); also in ggp-nav.js (after How Much Fuel to Add?), the open-counts page and the nightly service check. Link preview unchanged (it shows four graphics, no app count). -->
 <!-- v1.51 (12-Dec-2026): New now holds Fly the Route and Fly the Approach — at any Airport* (60 days, to 10-Feb-2027, then both to Time, Route & Fuel Planning); Mexican Airstrips and Planning Emergency Airstrips leave New for a new "Mexican Airstrips" group right after it (no badges, still graphics). Fly the Approach card: Innsbruck screenshot (cards/fta-innsbruck.webp) with a dot on the RWY 08 final. Also in ggp-nav.js, the open-counts page and the nightly service check (Wayne). -->
 <!-- v1.48 (10-Dec-2026): link preview gets a 12 s MP4 loop for iMessage (og:video, og-video.mp4 / og-video-es.mp4, ~160 KB): 3-D airstrip turns within the range that keeps the whole pattern in view, course redraws over Baja (Wayne). -->
