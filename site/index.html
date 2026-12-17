@@ -659,7 +659,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.55</span>
+        <span class="ver mono">v1.56</span>
       </div>
     </div>
     <div class="intro">
@@ -1175,8 +1175,8 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
             <p class="app-desc" data-es="La biblioteca de referencia detrás de las sesiones de GeezerGeek Coach &mdash; lecturas de fondo y material de consulta, reunidos en un documento de Google.">The reference library behind the GeezerGeek Coach sessions &mdash; background reading and source material, collected in one Google Doc.</p>
             <span class="link-tag" data-es="Abre PDF del documento de Google &#8599;">Opens PDF of Google Doc &#8599;</span>
           </a>
-            <!-- v1.55: the how-to guide is a Claude Doc shared view-only by link; it stays the live master, so edits show at once -->
-            <a class="app-cell is-link" href="https://claude.ai/artifact/51VNza68jZHdj3GoNaSUPL" target="_blank" rel="noopener" data-es-aria-label="Abrir la guía Crea tu propio registro de mantenimiento con Claude (documento de Claude, en inglés; se abre en otra ventana)" aria-label="Open Build your own Maintenance Tracker with Claude (Claude Doc, opens in a new window)">
+            <!-- v1.56: the how-to guide as a PDF exported from the Claude Doc (the Doc needs a Claude sign-in); re-export and replace guides/maintenance-tracker-guide.pdf after edits -->
+            <a class="app-cell is-link" href="/guides/maintenance-tracker-guide.pdf" target="_blank" rel="noopener" data-es-aria-label="Abrir la guía Crea tu propio registro de mantenimiento con Claude (PDF, en inglés; se abre en otra ventana)" aria-label="Open Build your own Maintenance Tracker with Claude (PDF, opens in a new window)">
             <h3 class="app-name" data-es="Crea tu propio registro de mantenimiento con Claude<span class=&quot;en-only&quot;>solo en inglés</span>">Build your own Maintenance Tracker with Claude</h3>
             <svg class="app-preview" viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="Maintenance tracker rows with due, check and OK status tags">
               <rect width="200" height="56" fill="#1b222c"/>
@@ -1191,7 +1191,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
               <rect x="150" y="39.5" width="38" height="8" rx="4" fill="#3fa7a0" opacity="0.85"/>
             </svg>
             <p class="app-desc" data-es="Una guía paso a paso para que Claude convierta tus bitácoras, facturas del taller y datos del motor en un registro de mantenimiento vivo &mdash; ADs, inspecciones, reportes de fallas y tendencias del aceite, cada uno con su fecha de vencimiento.">A step-by-step guide to having Claude turn your logbooks, shop invoices and engine data into a live maintenance tracker &mdash; ADs, inspections, squawks and oil trends, each with a due date.</p>
-            <span class="link-tag" data-es="Abre documento de Claude &#8599;">Opens Claude Doc &#8599;</span>
+            <span class="link-tag" data-es="Abre PDF &#8599;">Opens PDF &#8599;</span>
           </a>
           </div>
       </section>
@@ -1579,10 +1579,14 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
   const OUT = 'https://main--geezer-geek-pilot-control-panel.netlify.app/reference';
   document.querySelectorAll('a[href="/reference"], a[href="https://geezer-geek-pilot-control-panel.netlify.app/reference"]')
     .forEach(a => { a.href = OUT; a.target = '_blank'; a.rel = 'noopener'; });
+  // v1.56: same for the maintenance-tracker guide PDF
+  document.querySelectorAll('a[href="/guides/maintenance-tracker-guide.pdf"]')
+    .forEach(a => { a.href = 'https://main--geezer-geek-pilot-control-panel.netlify.app/guides/maintenance-tracker-guide.pdf'; a.target = '_blank'; a.rel = 'noopener'; });
 })();
 </script>
 </body>
 </html>
+<!-- v1.56 (16-Dec-2026): the maintenance-tracker guide card now opens a PDF hosted here (site/guides/maintenance-tracker-guide.pdf, exported from the Claude Doc) because the Doc link needs a Claude sign-in (Wayne). -->
 <!-- v1.55 (16-Dec-2026): Build your own Maintenance Tracker with Claude card added to Checklists & Reference as its third card (row-3); links to the view-only Claude Doc, which stays the live master (Wayne). -->
 <!-- v1.54 (14-Dec-2026): the home-screen Control Panel checks for a newer deployed version whenever you come back to it (after an app's Share sheet and iMessage, switching apps, etc.) and reloads if there is one; before, iOS showed the old page it had kept in memory (Wayne). -->
 <!-- v1.49 (10-Dec-2026): Fly the Route — thru 3D Airspace card added to Time, Route & Fuel Planning as its third card (row-3; static card, not in New yet, no animation; Wayne); also in ggp-nav.js (after How Much Fuel to Add?), the open-counts page and the nightly service check. Link preview unchanged (it shows four graphics, no app count). -->
