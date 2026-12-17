@@ -1,4 +1,8 @@
-/* GeezerGeek Pilot shared airport entry (App Conventions §3j), v1.1, 13-Dec-2026
+/* GeezerGeek Pilot shared airport entry (App Conventions §3j), v1.2, 17-Dec-2026
+ * v1.2 (17-Dec-2026, Wayne, iPhone from a Gmail link, Fly the Approach: the list of matches sat well above the field): the list
+ *   is placed in page coordinates (position:absolute, the field's place plus the page scroll), not fixed to the window. On an
+ *   iPhone the keyboard shifts the visible part of the page without telling a fixed element, so a fixed list drifted off the
+ *   field; a list in the page moves with the field. Also re-placed when the visible area moves (visualViewport).
  * v1.1 (13-Dec-2026, Wayne): a clear (×) button inside the right end of every airport field while it has text
  *
  * The ONE copy, served by the Control Panel at
@@ -154,7 +158,7 @@
 
   // ---------- the field ----------
   const CSS = `
-.ggpa-list{ position:fixed; z-index:3000; min-width:260px; max-width:min(460px, 94vw); max-height:340px; overflow:auto; padding:4px 0;
+.ggpa-list{ position:absolute; z-index:3000; min-width:260px; max-width:min(460px, 94vw); max-height:340px; overflow:auto; padding:4px 0;
   background:var(--bg-panel, #1b222c); border:1px solid var(--bezel, #2c3644); border-radius:8px; box-shadow:0 10px 28px rgba(0,0,0,.5);
   font-family:'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-transform:none; letter-spacing:0; }
 .ggpa-i{ display:grid; grid-template-columns:auto 1fr; gap:1px 10px; padding:6px 12px; cursor:pointer; font-size:13px; color:var(--text-primary, #e7e4dc); text-align:left; }
@@ -212,7 +216,13 @@
     { const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
       try { Object.defineProperty(inp, 'value', { configurable: true, get(){ return d.get.call(this); }, set(v){ d.set.call(this, v); setTimeout(xPlace, 0); } }); } catch (e){} }
     setTimeout(xPlace, 0);
-    const place = () => { if (!box) return; const r = inp.getBoundingClientRect(); box.style.left = Math.max(4, Math.min(r.left, innerWidth - box.offsetWidth - 4)) + 'px'; box.style.top = (r.bottom + 3) + 'px'; box.style.minWidth = Math.max(260, r.width) + 'px'; };
+    // v1.2: page coordinates; at most once a frame and only when the place changes (iPhone: the keyboard fires a burst of viewport
+    // events, and re-setting the same place each time made the page shimmer)
+    let raf = 0;
+    const place0 = () => { raf = 0; if (!box) return; const r = inp.getBoundingClientRect(), W = document.documentElement.clientWidth;
+      const L = Math.round(scrollX + Math.max(4, Math.min(r.left, W - box.offsetWidth - 4))) + 'px', T = Math.round(scrollY + r.bottom + 3) + 'px', M = Math.round(Math.max(260, r.width)) + 'px';
+      if (box.style.left !== L) box.style.left = L; if (box.style.top !== T) box.style.top = T; if (box.style.minWidth !== M) box.style.minWidth = M; };
+    const place = () => { if (!raf) raf = requestAnimationFrame(place0); };
     const close = () => { tok++; clearTimeout(timer); if (box){ box.remove(); box = null; } items = []; on = -1; inp.setAttribute('aria-expanded', 'false'); };
     const hi = () => box && box.querySelectorAll('.ggpa-i').forEach((el, i) => { el.classList.toggle('on', i === on); if (i === on) el.scrollIntoView({ block: 'nearest' }); });
     function draw(rows, msg){
@@ -221,7 +231,7 @@
       items = rows || [];
       box.innerHTML = msg ? `<div class="ggpa-h">${esc(msg)}</div>` : items.map((r, i) =>
         `<div class="ggpa-i" role="option" data-i="${i}"><span class="c">${esc(r.code)}</span><span class="n">${esc(r.name)}</span><span></span><span class="m">${esc(sub(r))}</span></div>`).join('');
-      inp.setAttribute('aria-expanded', 'true'); on = items.length ? 0 : -1; hi(); place();
+      inp.setAttribute('aria-expanded', 'true'); on = items.length ? 0 : -1; hi(); place0();
     }
     async function run(){
       const v = inp.value.trim(), my = ++tok;
@@ -254,6 +264,7 @@
     });
     inp.addEventListener('blur', () => setTimeout(() => { close(); commit(); }, 150));
     addEventListener('scroll', place, { passive: true }); addEventListener('resize', place);
+    if (window.visualViewport){ visualViewport.addEventListener('resize', place); visualViewport.addEventListener('scroll', place); }   // v1.2: the iPhone keyboard
     return { close, refresh: () => { inp.value = opts.get ? (opts.get() || '') : inp.value; xPlace(); } };
   }
 
