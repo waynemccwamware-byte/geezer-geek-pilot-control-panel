@@ -216,8 +216,13 @@
     { const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
       try { Object.defineProperty(inp, 'value', { configurable: true, get(){ return d.get.call(this); }, set(v){ d.set.call(this, v); setTimeout(xPlace, 0); } }); } catch (e){} }
     setTimeout(xPlace, 0);
-    const place = () => { if (!box) return; const r = inp.getBoundingClientRect(), W = document.documentElement.clientWidth;   // v1.2: page coordinates
-      box.style.left = (scrollX + Math.max(4, Math.min(r.left, W - box.offsetWidth - 4))) + 'px'; box.style.top = (scrollY + r.bottom + 3) + 'px'; box.style.minWidth = Math.max(260, r.width) + 'px'; };
+    // v1.2: page coordinates; at most once a frame and only when the place changes (iPhone: the keyboard fires a burst of viewport
+    // events, and re-setting the same place each time made the page shimmer)
+    let raf = 0;
+    const place0 = () => { raf = 0; if (!box) return; const r = inp.getBoundingClientRect(), W = document.documentElement.clientWidth;
+      const L = Math.round(scrollX + Math.max(4, Math.min(r.left, W - box.offsetWidth - 4))) + 'px', T = Math.round(scrollY + r.bottom + 3) + 'px', M = Math.round(Math.max(260, r.width)) + 'px';
+      if (box.style.left !== L) box.style.left = L; if (box.style.top !== T) box.style.top = T; if (box.style.minWidth !== M) box.style.minWidth = M; };
+    const place = () => { if (!raf) raf = requestAnimationFrame(place0); };
     const close = () => { tok++; clearTimeout(timer); if (box){ box.remove(); box = null; } items = []; on = -1; inp.setAttribute('aria-expanded', 'false'); };
     const hi = () => box && box.querySelectorAll('.ggpa-i').forEach((el, i) => { el.classList.toggle('on', i === on); if (i === on) el.scrollIntoView({ block: 'nearest' }); });
     function draw(rows, msg){
@@ -226,7 +231,7 @@
       items = rows || [];
       box.innerHTML = msg ? `<div class="ggpa-h">${esc(msg)}</div>` : items.map((r, i) =>
         `<div class="ggpa-i" role="option" data-i="${i}"><span class="c">${esc(r.code)}</span><span class="n">${esc(r.name)}</span><span></span><span class="m">${esc(sub(r))}</span></div>`).join('');
-      inp.setAttribute('aria-expanded', 'true'); on = items.length ? 0 : -1; hi(); place();
+      inp.setAttribute('aria-expanded', 'true'); on = items.length ? 0 : -1; hi(); place0();
     }
     async function run(){
       const v = inp.value.trim(), my = ++tok;
