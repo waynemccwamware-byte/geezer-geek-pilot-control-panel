@@ -22,3 +22,7 @@ connector's aircraft_info type designator, or TAILTYPE in refresh.py for tails i
 it can't place is filed as OTHER and reported as "NEW TYPE" so it can be added to TAILTYPE/TYPE_LABEL.
 Rebuild the hours from scratch with every logbook page and --hours-full. Baseline built 29-Nov-2026 from all
 1,150 entries: 3,791.9 hrs, which matches ForeFlight's logbook totals less 9.4 hrs of simulator time.
+
+20-Dec-2026 (v1.7): "Flight hours by year" stacked bar chart (same type colors as the donut; tap a bar to show only
+that year; the current year is marked * "through" the snapshot date). Both charts now say "flight hours" (Wayne's
+wording) for logbook total time.

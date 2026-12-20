@@ -114,6 +114,22 @@ body.embed .panel{margin-top:8px}
 .hother{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 10px;border-top:1px solid var(--bezel);padding-top:8px}
 .hother .hrow{grid-template-columns:1fr auto;font-size:12.5px;padding:3px 6px}
 .hnone{color:var(--text-muted);font-size:13px}
+#ybars{width:100%;height:230px;display:block;overflow:visible}
+#ybars .yb{cursor:pointer}
+#ybars .yb rect.seg{stroke:var(--bg-panel);stroke-width:1}
+#ybars .yb.off rect.seg{opacity:.22}
+#ybars .yb rect.hit{fill:transparent}
+#ybars .yb:hover rect.hit{fill:rgba(255,255,255,.04)}
+#ybars .yb.cur rect.hit{fill:rgba(245,166,35,.08);stroke:var(--amber-dim)}
+#ybars .yt{font:500 10.5px var(--mono);fill:var(--text-muted);text-anchor:middle;font-variant-numeric:tabular-nums}
+#ybars .yl{font:500 11px var(--mono);fill:var(--text-muted);text-anchor:middle}
+#ybars .yb.cur .yl,#ybars .yb.cur .yt{fill:var(--amber)}
+#ybars .base{stroke:var(--line);stroke-width:1}
+#ybars .grid{stroke:var(--line2);stroke-width:1}
+#ybars .gl{font:500 10px var(--mono);fill:var(--text-muted);text-anchor:end}
+.ynote{font:500 11.5px var(--mono);color:var(--text-muted);min-height:1.4em;line-height:1.5}
+.ynote b{color:var(--text-primary);font-weight:600}
+@media (max-width:520px){#ybars{height:200px}#ybars .yt{font-size:9px}#ybars .yl{font-size:9.5px}}
 @media (max-width:520px){#donut{width:180px;height:180px;margin:0 auto}}
 </style>
 <!-- GGP-FOOTER-CSS START --><!-- GGP-FOOTER-CSS END -->
@@ -122,7 +138,7 @@ body.embed .panel{margin-top:8px}
 <div class="rig">
   <div class="title-row">
     <h1>Airports Visited</h1>
-    <span class="ver mono">v1.6</span>
+    <span class="ver mono">v1.7</span>
   </div>
   <p class="purpose-line"><span class="purpose-label">Purpose:</span> Every airport in Wayne McClelland's ForeFlight logbook, __SPAN__, pinned by year of first visit. Filter by year, scrub or play the timeline, tap a pin for details, or a type in the hours chart to see where you flew it.</p>
   <div class="stat" id="stat"></div>
@@ -144,11 +160,16 @@ body.embed .panel{margin-top:8px}
   </div>
   <div class="card panel empty" id="panel">Tap a pin for airport details.</div>
   <div class="card hrs" id="hrs">
-    <div class="hrs-head"><h2>Hours by aircraft type</h2><span class="hrs-sub" id="hrsSub"></span></div>
-    <div class="hrs-body"><svg id="donut" viewBox="-105 -105 210 210" role="img" aria-label="Donut chart of total flight hours by aircraft type"></svg><div class="hlist" id="hlist"></div></div>
+    <div class="hrs-head"><h2>Flight hours by aircraft type</h2><span class="hrs-sub" id="hrsSub"></span></div>
+    <div class="hrs-body"><svg id="donut" viewBox="-105 -105 210 210" role="img" aria-label="Donut chart of flight hours by aircraft type"></svg><div class="hlist" id="hlist"></div></div>
     <div class="hother" id="hother" hidden></div>
   </div>
-  <p class="fine">Data: Wayne's ForeFlight logbook (departure, destination and airports in the Route field), simulator sessions left out; snapshot of __SNAP__. Hours are logbook total time by aircraft type, for the years selected above, with subtypes combined (all 172s together, the T182 with the 182, SR22T with the SR22); tapping a type shows the airports flown in it. Names and coordinates from ForeFlight, or from the OurAirports database where ForeFlight's logbook lookup had none.</p>
+  <div class="card hrs" id="yrs">
+    <div class="hrs-head"><h2>Flight hours by year</h2><span class="hrs-sub" id="yrsSub"></span></div>
+    <svg id="ybars" role="img" aria-label="Bar chart of flight hours by year, stacked by aircraft type"></svg>
+    <div class="ynote" id="ynote"></div>
+  </div>
+  <p class="fine">Data: Wayne's ForeFlight logbook (departure, destination and airports in the Route field), simulator sessions left out; snapshot of __SNAP__. Flight hours are logbook total time; the type chart covers the years selected above, with subtypes combined (all 172s together, the T182 with the 182, SR22T with the SR22); tapping a type shows the airports flown in it. Names and coordinates from ForeFlight, or from the OurAirports database where ForeFlight's logbook lookup had none.</p>
 </div>
 <!-- GGP-FOOTER START --><!-- GGP-FOOTER END -->
 
@@ -276,9 +297,9 @@ function drawHours(){
     .on('click',(e,d)=>{if(d.data.k==='_other'){otherOpen=true}setTypeF(d.data.keys)})
     .selectAll('title').data(d=>[d]).join('title').text(d=>`${d.data.lab}: ${fmtH(d.data.v)} hrs (${pct(d.data.v)})`);
   const yrsOn=YEARS.filter(y=>on.has(y)&&y<=through);
-  const span=!yrsOn.length?'no years':yrsOn.length===YEARS.length||(yrsOn[0]===Y0&&yrsOn.length===yrsOn[yrsOn.length-1]-Y0+1)?(yrsOn[0]===yrsOn[yrsOn.length-1]?`${yrsOn[0]}`:`${yrsOn[0]}–${yrsOn[yrsOn.length-1]}`):`${yrsOn.length} years`;
+  const span=!yrsOn.length?'no years':yrsOn.length===1?`${yrsOn[0]}`:yrsOn.length===YEARS.length||(yrsOn[0]===Y0&&yrsOn.length===yrsOn[yrsOn.length-1]-Y0+1)?(yrsOn[0]===yrsOn[yrsOn.length-1]?`${yrsOn[0]}`:`${yrsOn[0]}–${yrsOn[yrsOn.length-1]}`):`${yrsOn.length} years`;
   donut.selectAll('text').data([0,1]).join('text').attr('class',i=>i?'c2':'c1').attr('y',i=>i?18:4)
-    .text(i=>i?`hours · ${span}`:Math.round(tot).toLocaleString('en-US'));
+    .text(i=>i?`flight hours · ${span}`:Math.round(tot).toLocaleString('en-US'));
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   hlist.innerHTML=segs.length?segs.map((s,i)=>`<button type="button" class="hrow${dim(s)?' dim':''}" data-i="${i}" aria-pressed="${!!isOn(s)}" style="--c:${s.c}"><i></i><span>${esc(s.lab)}${s.k==='_other'?(otherOpen?' ▴':' ▾'):''}</span><span class="h">${fmtH(s.v)}</span><span class="pc">${pct(s.v)}</span></button>`).join(''):'<div class="hnone">No hours in the years selected.</div>';
   hlist.querySelectorAll('.hrow').forEach(b=>b.onclick=()=>{const s=segs[+b.dataset.i];if(s.k==='_other'){otherOpen=!otherOpen;if(!otherOpen&&isOn(s)){typeF=null}render();return}setTypeF(s.keys)});
@@ -289,6 +310,45 @@ function drawHours(){
     hrsSub.innerHTML=`Map: ${n} ${n===1?'airport':'airports'} flown in ${esc(lab)} · <button type="button" id="hrsClr">show all</button>`;
     document.getElementById('hrsClr').onclick=()=>setTypeF(null)}
   else hrsSub.textContent='Tap a type to see its airports';
+  drawYears();
+}
+// ---- flight hours by year: stacked by type, same colors as the donut; tap a bar to show just that year ----
+const ybars=d3.select('#ybars'), yrsSub=document.getElementById('yrsSub'), ynote=document.getElementById('ynote');
+const SNAPD='__SNAP__', curYr=+SNAPD.slice(-4);
+let yHover=null;
+const yKeys=[...named,'_other'];
+const yData=YEARS.map(y=>{const by={};let tot=0;HRS.t.forEach(([k])=>{const v=(HRS.h[k]||{})[y]||0;if(!v)return;const kk=tcol[k]?k:'_other';by[kk]=(by[kk]||0)+v;tot+=v});
+  const det=HRS.t.map(([k])=>({k,v:(HRS.h[k]||{})[y]||0})).filter(d=>d.v>0).sort((a,b)=>b.v-a.v);return {y,by,tot,det}});
+function yNote(d){
+  if(!d){const f=YEARS.filter(y=>on.has(y)&&y<=through), sel=d3.sum(yData.filter(r=>f.includes(r.y)),r=>r.tot);
+    ynote.innerHTML=`<b>${fmtH(sel)}</b> flight hours in ${f.length===YEARS.length?'all years':f.length+' '+(f.length===1?'year':'years')} · avg <b>${fmtH(f.length?sel/f.length:0)}</b> a year`+(curYr===Y1?` · ${Y1} through ${SNAPD}`:'');return}
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  ynote.innerHTML=`<b>${d.y}</b>${d.y===curYr?` (through ${SNAPD})`:''}: <b>${fmtH(d.tot)}</b> hrs — `+d.det.map(x=>`${esc(TLAB[x.k]||x.k)} ${fmtH(x.v)}`).join(', ');
+}
+function drawYears(){
+  const W=Math.max(280,ybars.node().clientWidth||600), H=ybars.node().clientHeight||230, ml=34, mr=4, mt=16, mb=20;
+  ybars.attr('viewBox',`0 0 ${W} ${H}`);
+  const x=d3.scaleBand().domain(YEARS).range([ml,W-mr]).paddingInner(0.28).paddingOuter(0.1);
+  const ymax=d3.max(yData,d=>d.tot)||1, y=d3.scaleLinear().domain([0,ymax]).nice(4).range([H-mb,mt]);
+  const ticks=y.ticks(4);
+  ybars.selectAll('line.grid').data(ticks.filter(t=>t>0)).join('line').attr('class','grid').attr('x1',ml).attr('x2',W-mr).attr('y1',y).attr('y2',y);
+  ybars.selectAll('text.gl').data(ticks).join('text').attr('class','gl').attr('x',ml-6).attr('y',t=>y(t)+3.5).text(t=>t.toLocaleString('en-US'));
+  const single=on.size===1&&through>=[...on][0]?[...on][0]:null;
+  const g=ybars.selectAll('g.yb').data(yData,d=>d.y).join(en=>{const g=en.append('g').attr('class','yb');g.append('rect').attr('class','hit');g.append('g').attr('class','segs');g.append('text').attr('class','yt');g.append('text').attr('class','yl');return g});
+  g.attr('class',d=>'yb'+((on.has(d.y)&&d.y<=through)?'':' off')+(d.y===single?' cur':''))
+    .on('click',(e,d)=>{if(single===d.y){YEARS.forEach(v=>on.add(v))}else{on.clear();on.add(d.y)}if(through<d.y)setThrough(Y1);syncChips();render()})
+    .on('mouseenter',(e,d)=>{yHover=d;yNote(d)}).on('mouseleave',()=>{yHover=null;yNote(null)});
+  g.select('rect.hit').attr('x',d=>x(d.y)-x.step()*x.paddingInner()/2).attr('width',x.step()).attr('y',mt-14).attr('height',H-mb-mt+14+mb).attr('rx',4);
+  g.select('g.segs').each(function(d){let acc=0;const segs=yKeys.filter(k=>d.by[k]).map(k=>{const s={k,y0:acc,v:d.by[k]};acc+=d.by[k];return s});
+    d3.select(this).selectAll('rect.seg').data(segs,s=>s.k).join('rect').attr('class','seg')
+      .attr('x',x(d.y)).attr('width',x.bandwidth()).attr('y',s=>y(s.y0+s.v)).attr('height',s=>Math.max(0,y(s.y0)-y(s.y0+s.v)))
+      .style('fill',s=>s.k==='_other'?OTHER_C:tcol[s.k])
+      .style('opacity',s=>typeF&&!(s.k==='_other'?[...typeF].some(t=>!tcol[t]):typeF.has(s.k))?0.18:null)});
+  g.select('text.yt').attr('x',d=>x(d.y)+x.bandwidth()/2).attr('y',d=>y(d.tot)-4).text(d=>d.tot?Math.round(d.tot):'');
+  g.select('text.yl').attr('x',d=>x(d.y)+x.bandwidth()/2).attr('y',H-5).text(d=>(W<560?"'"+String(d.y).slice(2):d.y)+(d.y===curYr?'*':''));
+  ybars.selectAll('line.base').data([0]).join('line').attr('class','base').attr('x1',ml).attr('x2',W-mr).attr('y1',H-mb+0.5).attr('y2',H-mb+0.5);
+  yrsSub.textContent=single?`Showing ${single} · tap again for all years`:'Tap a year to show just that year';
+  yNote(yHover);
 }
 function place(a){const parts=[a.city,/^[A-Za-z]/.test(a.rg)&&a.rg!==a.city?a.rg:'',a.ctry==='United States'?'':a.ctry].filter(Boolean);return parts.join(', ')}
 function pick(a){sel=a;panel.className='card panel';panel.style.setProperty('--pc',yc(a.yr));
