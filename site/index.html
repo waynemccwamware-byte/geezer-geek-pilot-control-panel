@@ -161,11 +161,44 @@
      the New group too (Wayne). */
   .intro { display: flow-root; margin: 4px 4px 14px; }
   .intro .purpose-line { margin: 0; }
-  .intro .yt-btn { float: right; margin: -5px 0 4px 14px; white-space: nowrap; }
-  @media print { .intro .yt-btn { display: none; } }
-  /* phone: floating it would squeeze the tagline into a narrow column, so it sits under it, right-justified */
+  /* v1.58: the YouTube pill and the Jump to app pull-down float right together */
+  .intro .intro-btns { float: right; display: flex; gap: 8px; margin: -5px 0 4px 14px; }
+  .intro .yt-btn { white-space: nowrap; }
+  @media print { .intro .intro-btns { display: none; } }
+  /* phone: floating them would squeeze the tagline into a narrow column, so they sit under it, right-justified */
   @media (max-width: 560px) { .intro { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .intro .yt-btn { order: 2; float: none; margin: 0; } .intro .purpose-line { align-self: stretch; } }
+    .intro .intro-btns { order: 2; float: none; margin: 0; } .intro .purpose-line { align-self: stretch; } }
+  /* v1.58 (20-Dec-2026, Wayne): Jump to app. A pill that opens a compact menu of the apps (our own, in 14 px type; v1.58b
+     replaced the native picker, whose type iOS won't shrink); picking an app opens it directly. One plain list in page order. Once the pill
+     scrolls off the top, the same pull-down rides in a slim bar pinned to the top of the window. */
+  .jump-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px 7px 14px;
+    border: 1px solid var(--amber); border-radius: 20px; color: var(--amber); background: transparent;
+    font: 500 12.5px 'IBM Plex Sans', sans-serif; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+  .jump-pill svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .jump-pill:hover, .jump-pill[aria-expanded="true"] { background: rgba(245, 166, 35, .12); }
+  .jump-pill:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .jump-menu { position: fixed; z-index: 2600; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    padding: 4px 0; background: var(--bg-panel); border: 1px solid var(--bezel-hi); border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .45); }
+  .jump-menu[hidden] { display: none; }
+  .jump-menu a { display: block; padding: 8px 14px; color: var(--text-primary); text-decoration: none;
+    font: 400 14px/1.3 'IBM Plex Sans', sans-serif; }
+  .jump-menu a + a { border-top: 1px solid var(--bezel); }
+  .jump-menu a.is-link { color: var(--text-muted); }
+  .jump-menu a.is-link::after { content: " \2197"; }
+  .jump-menu a:hover, .jump-menu a:focus-visible { background: rgba(245, 166, 35, .12); color: var(--amber); outline: none; }
+  @media print { .jump-menu { display: none !important; } }
+  .jump-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 2400;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+    background: rgba(16, 20, 26, .92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--bezel-hi); transform: translateY(-105%); transition: transform .18s ease; }
+  :root[data-theme="light"] .jump-bar { background: rgba(255, 255, 255, .92); }
+  .jump-bar.show { transform: none; }
+  .jump-bar-in { max-width: 1100px; margin: 0 auto; padding: 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .jump-bar-title { background: none; border: 0; padding: 0; color: var(--text-primary); cursor: pointer;
+    font: 600 14px 'IBM Plex Sans', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (prefers-reduced-motion: reduce) { .jump-bar { transition: none; } }
+  @media print { .jump-bar { display: none !important; } }
   .feedback-btn {
     display: inline-flex; align-items: center; gap: 7px;
     padding: 7px 14px; border: 1px solid var(--teal); border-radius: 20px;
@@ -659,11 +692,13 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.57</span>
+        <span class="ver mono">v1.58</span>
       </div>
     </div>
     <div class="intro">
-      <a class="feedback-btn yt-btn" href="https://www.youtube.com/playlist?list=PLZEU99ONr5bE" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15" fill="currentColor"/></svg><span data-es="Videos en YouTube">YouTube app intros</span></a>
+      <!-- v1.58 (20-Dec-2026, Wayne): "Jump to app" pull-down beside the YouTube pill, built by the script near the end from the cards themselves -->
+      <div class="intro-btns"><span class="jump-slot" id="jumpTop"></span>
+      <a class="feedback-btn yt-btn" href="https://www.youtube.com/playlist?list=PLZEU99ONr5bE" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15" fill="currentColor"/></svg><span data-es="Videos en YouTube">YouTube app intros</span></a></div>
       <p class="purpose-line" data-es="Hay quien dedica su retiro a ser voluntario en un banco de alimentos o en la Cruz Roja&hellip; yo llevo médicos en avioneta a México y asesoro a otros pilotos.">Some people spend their retirement volunteering at a food bank or the Red Cross&hellip; I fly doctors to Mexico and coach fellow pilots.</p>
     </div>
 
@@ -1325,6 +1360,116 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
   });
   // v1.51: animated card graphics outside New (the Mexican Airstrips group) are always still
   document.querySelectorAll('.app-group:not(.is-new) .app-cell').forEach(stillSvg);
+</script>
+<script>
+  // --- v1.58 (20-Dec-2026, Wayne): Jump to app. Built from the cards as they stand after the New group's moves above, so
+  //     it never needs its own list: add, move or rename a card and the pull-down follows. Picking an entry opens that app
+  //     directly (same window, like a card tap; the Checklists & Reference links open in a new window as their cards do).
+  //     Each app counts its own open, so the counts are unchanged. ---
+  (() => {
+    const L = (en, es) => (window.ggpLang ? window.ggpLang.L(en, es) : en);
+    const cells = [];
+    const groups = [];
+    document.querySelectorAll('.panel .app-group').forEach((g) => {
+      const lab = g.querySelector('.group-label');
+      const items = [];
+      g.querySelectorAll('.app-cell').forEach((c) => {
+        const h = c.querySelector('.app-name');
+        if (!h) return;
+        const t = h.cloneNode(true);
+        t.querySelectorAll('.badge-new, .en-only').forEach((x) => x.remove());
+        items.push({ name: t.textContent.trim(), i: cells.push(c) - 1 });
+      });
+      if (items.length) groups.push({ label: lab ? lab.textContent.trim() : '', items });
+    });
+    if (!cells.length) return;
+    const PROMPT = L('Jump to app', 'Ir a una app');
+    const ICON = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+    const CHEV = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+    // v1.58b: our own menu, not the native <select> (iOS draws its picker in large system type that a page can't change;
+    // Wayne wanted smaller). Entries are real links, so a tap is a normal link tap: new-window links work everywhere and
+    // the language / author's-mark handlers on links run as usual.
+    const menu = document.createElement('div');
+    menu.className = 'jump-menu';
+    menu.setAttribute('role', 'menu');
+    menu.hidden = true;
+    groups.forEach((g) => g.items.forEach((it) => {   // one plain list in page order, no category headings (Wayne, 20-Dec-2026)
+      const c = cells[it.i];
+      const a = document.createElement('a');
+      a.href = c.getAttribute('href');
+      a.setAttribute('role', 'menuitem');
+      if (c.target) { a.target = c.target; a.rel = 'noopener'; a.classList.add('is-link'); }
+      a.textContent = it.name;
+      menu.appendChild(a);
+    }));
+    document.body.appendChild(menu);
+    let opener = null;
+    const close = () => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      if (opener) opener.setAttribute('aria-expanded', 'false');
+      opener = null;
+    };
+    const place = (btn) => {
+      const r = btn.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      const w = Math.min(300, vw - 24);
+      menu.style.width = w + 'px';
+      menu.style.left = Math.max(12, Math.min(r.right - w, vw - w - 12)) + 'px';
+      menu.style.top = (r.bottom + 6) + 'px';
+      menu.style.maxHeight = Math.max(160, vh - r.bottom - 18) + 'px';
+    };
+    const make = () => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'jump-pill';
+      pill.setAttribute('aria-haspopup', 'menu');
+      pill.setAttribute('aria-expanded', 'false');
+      pill.innerHTML = ICON + '<span></span>' + CHEV;
+      pill.querySelector('span').textContent = PROMPT;
+      pill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (opener === pill) { close(); return; }
+        close();
+        opener = pill;
+        pill.setAttribute('aria-expanded', 'true');
+        menu.hidden = false;
+        menu.scrollTop = 0;
+        place(pill);
+      });
+      return pill;
+    };
+    document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) close(); });
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) setTimeout(close, 0); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { const o = opener; close(); if (o) o.focus(); } });
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', () => { if (!menu.hidden && opener) { const r = opener.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) close(); else place(opener); } }, { passive: true });
+    const top = document.getElementById('jumpTop');
+    if (top) top.appendChild(make());
+    // the pinned bar: shows once the top pill has scrolled above the window
+    const bar = document.createElement('div');
+    bar.className = 'jump-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    bar.innerHTML = '<div class="jump-bar-in"><button type="button" class="jump-bar-title"></button></div>';
+    const tb = bar.querySelector('.jump-bar-title');
+    tb.textContent = L('GeezerGeek Pilot Apps', 'Apps de GeezerGeek Pilot');
+    tb.setAttribute('aria-label', L('Back to top', 'Volver arriba'));
+    tb.addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+    bar.querySelector('.jump-bar-in').appendChild(make());
+    document.body.appendChild(bar);
+    const setBar = (on) => {
+      if (!on && opener && bar.contains(opener)) close();
+      bar.classList.toggle('show', on);
+      bar.setAttribute('aria-hidden', on ? 'false' : 'true');
+      bar.querySelectorAll('button').forEach((el) => { el.tabIndex = on ? 0 : -1; });
+    };
+    setBar(false);
+    if (top && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => setBar(!e.isIntersecting && e.boundingClientRect.top < 0)).observe(top);
+    }
+    // coming back with the Back button (page kept in memory): menu closed
+    window.addEventListener('pageshow', close);
+  })();
 </script>
 <!-- GGP-FOOTER-JS START v1.21 · 13-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
 <script>
