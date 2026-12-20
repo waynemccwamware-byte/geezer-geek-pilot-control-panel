@@ -161,6 +161,7 @@
      the New group too (Wayne). */
   .intro { display: flow-root; margin: 4px 4px 14px; }
   .intro .purpose-line { margin: 0; }
+  /* v1.59 (20-Dec-2026, Wayne): footer v1.22 adds "Data sources" to the credit line, a new page at /data-sources/ (what the 3-D apps draw from) */
   /* v1.58: the YouTube pill and the Jump to app pull-down float right together */
   .intro .intro-btns { float: right; display: flex; gap: 8px; margin: -5px 0 4px 14px; }
   .intro .yt-btn { white-space: nowrap; }
@@ -457,7 +458,7 @@
   @media screen and (max-width:560px){ body{ padding-top:20px; } }   /* iPhone status-bar fade grays a title at 12 px */
   /* ==== end §3d ==== */
 </style>
-<!-- GGP-FOOTER-CSS START v1.21 · 13-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-CSS START v1.22 · 20-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (function () {
   if (window.ggpCount) return;
@@ -692,7 +693,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.58</span>
+        <span class="ver mono">v1.59</span>
       </div>
     </div>
     <div class="intro">
@@ -1234,9 +1235,9 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
 
     <p class="disclaimer" data-es="Aviso: no soy instructor de tierra ni instructor de vuelo. Toda la información es de carácter general y debe verificarse con un instructor de vuelo certificado y con tu propia investigación.">Disclaimer: I am neither a ground instructor nor a flight instructor. All information is for general background and should be verified with a certified flight instructor and your own research.</p>
 
-    <!-- GGP-FOOTER START v1.21 · 13-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
+    <!-- GGP-FOOTER START v1.22 · 20-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
 <footer class="ggp-footer" data-ggp-app="GeezerGeek Pilot Apps">
-  <div class="ggp-credit">Wayne McClelland (<a href="https://geezer-geek-pilot-control-panel.netlify.app/airports/" target="_blank" rel="noopener" data-es="aeropuertos visitados">airports visited</a>), <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a></div>
+  <div class="ggp-credit">Wayne McClelland (<a href="https://geezer-geek-pilot-control-panel.netlify.app/airports/" target="_blank" rel="noopener" data-es="aeropuertos visitados">airports visited</a>), <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/data-sources/" target="_blank" rel="noopener" data-es="Fuentes de datos">Data sources</a></div>
   <div class="ggp-count" id="ggpCount" data-base="300" data-href="stats/"></div>
   <div class="ggp-actions">
     <button class="ggp-pill ggp-share" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg><span data-es="Comparte las apps de GeezerGeek Pilot con amigos pilotos">Share GeezerGeek Pilot Apps with pilot friends</span></button>
@@ -1471,7 +1472,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
     window.addEventListener('pageshow', close);
   })();
 </script>
-<!-- GGP-FOOTER-JS START v1.21 · 13-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-JS START v1.22 · 20-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (() => {
   if (window.__ggpFooter) return;
