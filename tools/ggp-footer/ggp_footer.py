@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = 'v1.21 · 13-Dec-2026'
+VERSION = 'v1.22 · 20-Dec-2026'
 
 CONTROL_PANEL_URL = 'https://geezer-geek-pilot-control-panel.netlify.app/'
 # v1.14: the Control Panel's /reference function serves the Reference Materials Doc as an inline PDF
@@ -28,6 +28,9 @@ CONTROL_PANEL_URL = 'https://geezer-geek-pilot-control-panel.netlify.app/'
 REFERENCE_URL = CONTROL_PANEL_URL + 'reference'
 YOUTUBE_URL = 'https://youtube.com/@GeezerGeekPilot'
 AIRPORTS_URL = CONTROL_PANEL_URL + 'airports/'   # Wayne's airports-visited map (v1.2)
+# v1.22 (20-Dec-2026, Wayne): "Data sources" in the credit line, after Reference Materials: the Control Panel page listing where the
+# 3-D apps get their terrain, imagery, buildings, obstacles, trees, airports, airspace and approaches
+DATA_URL = CONTROL_PANEL_URL + 'data-sources/'
 # v1.6: feedback opens the user's email app (mailto) addressed to Wayne; the address is assembled in the
 # script, not written in the page, to keep it away from address scrapers. (v1.5's Netlify form retired.)
 FEEDBACK_USER, FEEDBACK_DOMAIN = 'waynemcc', 'wamware.com'
@@ -62,6 +65,7 @@ ES = {
     'back': '&larr; Volver a las apps de GeezerGeek Pilot',
     'airports': 'aeropuertos visitados',
     'reference': 'Material de referencia',
+    'data': 'Fuentes de datos',
     'share': 'Comparte las apps de GeezerGeek Pilot con amigos pilotos',
     'feedback': 'Comentarios a GeezerGeek Pilot',
     'videos': 'Videos de introducción en YouTube (en inglés)',
@@ -128,6 +132,8 @@ APPS = {
     'airports-visited': dict(repo='geezer-geek-pilot-control-panel', file='site/airports/index.html', label='Airports Visited',
                              credit_link=False, all_count=False, nav=False, fab=False),   # the page the credit links to
     # v1.4: open-counts page, linked from the Control Panel's "Opened N times" (Wayne, 02-Nov-2026)
+    # v1.22: the data-sources page the credit links to (not an app)
+    'data-sources': dict(repo='geezer-geek-pilot-control-panel', file='site/data-sources/index.html', label='Data Sources', all_count=False, nav=False, fab=False),
     'open-counts': dict(repo='geezer-geek-pilot-control-panel', file='site/stats/index.html', label='App Open Counts', all_count=False, nav=False, fab=False),
 }
 
@@ -638,7 +644,8 @@ def footer_html(cfg):
     name = (f'Wayne McClelland (<a href="{AIRPORTS_URL}" target="_blank" rel="noopener" data-es="{ES["airports"]}">airports visited</a>)'
             if cfg.get('credit_link', True) else 'Wayne McClelland')
     lines.append(f'  <div class="ggp-credit">{name}, <a href="{YOUTUBE_URL}" target="_blank" rel="noopener">GeezerGeek Pilot</a>, '
-                 f'<a href="{REFERENCE_URL}" target="_blank" rel="noopener" data-es="{ES["reference"]}">Reference Materials</a></div>')
+                 f'<a href="{REFERENCE_URL}" target="_blank" rel="noopener" data-es="{ES["reference"]}">Reference Materials</a>, '
+                 f'<a href="{DATA_URL}" target="_blank" rel="noopener" data-es="{ES["data"]}">Data sources</a></div>')
     if cfg.get('count'):
         base = cfg.get('count_base', 0)
         attr = f' data-base="{base}"' if base else ''

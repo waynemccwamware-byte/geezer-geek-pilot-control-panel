@@ -26,6 +26,8 @@ What the blocks do:
 - v1.12: every app also hits a shared Tally counter, `wamware/ggp-all`, whose `visitor` is unique
   visitors across all the apps (from 10-Nov-2026). The stats page and the airports map are not apps and skip it
   (`all_count=False`, written as `data-ggp-all="off"` on the footer).
+- v1.22: "Data sources" in the credit line (after Reference Materials) links to the Control Panel page site/data-sources/: where the 3-D apps get
+  their terrain, imagery, buildings, obstacles, trees, airports, airspace and approaches (Wayne, 20-Dec-2026).
 - v1.9: a "YouTube intros to the apps" pill links to the GeezerGeek Pilot Apps playlist (new tab).
   The Control Panel has its own button beside the feedback button instead (`videos=False`).
 - v1.17 (02-Dec-2026): every app loads the shared app-to-app nav `‹ All Apps ›` (`site/ggp-nav.js` on the Control Panel,
