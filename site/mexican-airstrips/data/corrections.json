@@ -1,0 +1,34 @@
+{
+  "about": "GeezerGeek Pilot reviewed corrections to AFAC's aerodrome list, applied by the shared site/airstrip-checks.js in Mexican Airstrips and Planning Emergency Airstrips. Keyed by AFAC permit file (expediente). An entry applies only while AFAC still lists the 'afac_before' values; if AFAC changes them, the entry stops applying and the app says so. Add an entry only after Wayne has reviewed it. Not for navigation.",
+  "version": 1,
+  "updated": "2026-12-15",
+  "entries": [
+    {
+      "file": "SP 786",
+      "des": "LGY",
+      "name": "LA GUACAMAYA",
+      "kind": "position",
+      "afac_before": { "lat": 29.724722, "lon": -110.907611, "rwy": ["18", "36"], "len_m": 950 },
+      "runway_ends": [[29.728617, -110.902766], [29.720371, -110.904912]],
+      "summary_en": "AFAC's point is about 365 m west of the airstrip, in the crop fields; latitude agrees, longitude seconds look mistyped (110°54'27.4\" listed, about 13.8\" on the imagery). Runway about 940 m on 013° true, fitting AFAC's 950 m and 18/36.",
+      "summary_es": "El punto de la AFAC está unos 365 m al oeste de la pista, en los cultivos; la latitud coincide y los segundos de longitud parecen mal capturados (110°54'27.4\" en la lista, unos 13.8\" en la imagen). Pista de unos 940 m con rumbo 013° verdadero, acorde con los 950 m y 18/36 de la AFAC.",
+      "basis": "Runway ends measured on Esri World Imagery (zoom 17); OurAirports MX-1213 sits on the same airstrip",
+      "confirmed_by": "Wayne McClelland",
+      "date": "2026-12-15",
+      "sent_to_robrc": "2026-12-15"
+    },
+    {
+      "file": "SP 2027",
+      "des": "SRV",
+      "name": "SANTA ROSA DE VIZCAINO",
+      "kind": "heading",
+      "afac_before": { "lat": 27.626389, "lon": -113.344, "rwy": ["9", "27"], "len_m": 1200 },
+      "runway_ends": [[27.626214, -113.348587], [27.626633, -113.336699]],
+      "summary_en": "The runway runs about 088° true (about 079° magnetic, so its nearest numbers would be 08/26); AFAC's 09/27 turns the estimate to 099° true, about 11° off. AFAC's point is on the centerline, about 134 m west of midfield. Runway about 1,170 m turnaround to turnaround.",
+      "summary_es": "La pista corre a unos 088° verdadero (unos 079° magnético, así que sus números más cercanos serían 08/26); con el 09/27 de la AFAC la estimación queda en 099° verdadero, unos 11° desviada. El punto de la AFAC está sobre el eje, unos 134 m al oeste de la mitad. Pista de unos 1,170 m entre retornos.",
+      "basis": "Runway ends measured on Esri World Imagery (zoom 17); Wayne landed there about Mar-2026 and confirmed the runway runs more east-west than drawn and the midpoint is about right",
+      "confirmed_by": "Wayne McClelland",
+      "date": "2026-12-15"
+    }
+  ]
+}

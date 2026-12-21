@@ -22,3 +22,17 @@
     Cache-Control = "public, max-age=0, must-revalidate"
     Content-Type = "text/javascript; charset=utf-8"
     Access-Control-Allow-Origin = "*"
+
+# PREVIEW ONLY (21-Dec-2026): Mexican Airstrips served under this address, so it stays full screen on iPhone.
+# site/mexican-airstrips/ is a copy of that app's site/ (v1.91); its data functions pass through to the live app.
+# Before going public, replace the copy with one pass-through of /mexican-airstrips/* to the app itself.
+[[redirects]]
+  from = "/mexican-airstrips/.netlify/functions/*"
+  to = "https://airfield-kml-builder.netlify.app/.netlify/functions/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/mexican-airstrips/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

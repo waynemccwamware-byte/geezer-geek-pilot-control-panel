@@ -1,0 +1,227 @@
+{
+ "about": "Roberto Carlos Arce Félix's corrections to AFAC's aerodrome list (airports.robrc.net), used with his permission (17-Dec-2026). Found by comparing his airports.json with AFAC's own file; applied by netlify/functions/afac.js only while AFAC still lists the 'before' values. GeezerGeek Pilot's own reviewed runway ends (corrections.json and approved fixes) take precedence. Not for navigation.",
+ "source": "https://airports.robrc.net/data/airports.json",
+ "credit": "airports.robrc.net (Roberto Carlos Arce Félix)",
+ "read": "2026-12-17",
+ "robrc_generated": "2026-11-25T01:52:38Z",
+ "afac_edition": "16-Dec-2026",
+ "count": 15,
+ "entries": {
+  "SP 020": {
+   "des": "PGU",
+   "name": "HACIENDA GUADALUPE",
+   "kinds": [
+    "designator"
+   ],
+   "before": {
+    "des": "HGU (CAMBIAR DESIGNADOR POR PGU)"
+   },
+   "after": {
+    "des": "PGU"
+   }
+  },
+  "SP 244": {
+   "des": "UJI",
+   "name": "EL JABALI",
+   "kinds": [
+    "elevation"
+   ],
+   "before": {
+    "elev_m": 1.29
+   },
+   "after": {
+    "elev_m": 1290.0
+   }
+  },
+  "SP 258": {
+   "des": "RCX",
+   "name": "RANCHO SAN CRISTOBAL",
+   "kinds": [
+    "position"
+   ],
+   "before": {
+    "lat": 26.811169,
+    "lon": -113.173381
+   },
+   "after": {
+    "lat": 26.851259,
+    "lon": -113.140211
+   },
+   "dist_m": 5541
+  },
+  "SP 467": {
+   "des": "MUT",
+   "name": "MUTUTICACHI",
+   "kinds": [
+    "position"
+   ],
+   "before": {
+    "lat": 36.718611,
+    "lon": -110.038056
+   },
+   "after": {
+    "lat": 30.718611,
+    "lon": -110.038056
+   },
+   "dist_m": 667170
+  },
+  "SP 473": {
+   "des": "MFP",
+   "name": "LA ALAMEDA MOCORITO",
+   "kinds": [
+    "designator"
+   ],
+   "before": {
+    "des": "MFP (ANTES FRA)"
+   },
+   "after": {
+    "des": "MFP"
+   }
+  },
+  "SP 526": {
+   "des": "SMA",
+   "name": "SAN MIGUEL DE ALLENDE",
+   "kinds": [
+    "elevation",
+    "length"
+   ],
+   "before": {
+    "elev_m": 2042,
+    "len_m": 1520
+   },
+   "after": {
+    "elev_m": 2040.0,
+    "len_m": 1563
+   }
+  },
+  "SP 693": {
+   "des": "LRB",
+   "name": "AERÓDROMO VALLE DE ALLENDE (antes C.P.A JESUS ERNESTO LOZANO JIMENEZ)",
+   "kinds": [
+    "designator"
+   ],
+   "before": {
+    "des": "LRB (antes ELQ)"
+   },
+   "after": {
+    "des": "LRB"
+   }
+  },
+  "SP 847": {
+   "des": "TRR",
+   "name": "EL TERRERO",
+   "kinds": [
+    "designator"
+   ],
+   "before": {
+    "des": ""
+   },
+   "after": {
+    "des": "TRR"
+   }
+  },
+  "SP 927": {
+   "des": "CPQ",
+   "name": "COPALQUIN",
+   "kinds": [
+    "elevation",
+    "length"
+   ],
+   "before": {
+    "elev_m": 1166,
+    "len_m": 315
+   },
+   "after": {
+    "elev_m": 1157.0,
+    "len_m": 360
+   }
+  },
+  "SP 1293": {
+   "des": "LOL",
+   "name": "LOS LIMONES",
+   "kinds": [
+    "position"
+   ],
+   "before": {
+    "lat": 25.7675,
+    "lon": -118.330833
+   },
+   "after": {
+    "lat": 25.7675,
+    "lon": -108.330833
+   },
+   "dist_m": 1001144
+  },
+  "SP 1790": {
+   "des": "SRC",
+   "name": "SANTA ROSALIA",
+   "kinds": [
+    "length"
+   ],
+   "before": {
+    "len_m": 11.5
+   },
+   "after": {
+    "len_m": 1150
+   }
+  },
+  "SP 1817": {
+   "des": "JPA",
+   "name": "HUAJUAPAN",
+   "kinds": [
+    "elevation"
+   ],
+   "before": {
+    "elev_m": 5200
+   },
+   "after": {
+    "elev_m": 1658.1
+   }
+  },
+  "SP 2010": {
+   "des": "ESO",
+   "name": "EL SOL",
+   "kinds": [
+    "position"
+   ],
+   "before": {
+    "lat": 32.512606,
+    "lon": -108.886919
+   },
+   "after": {
+    "lat": 32.538333,
+    "lon": -115.423333
+   },
+   "dist_m": 612728
+  },
+  "SP 2062": {
+   "des": "PDA",
+   "name": "EL PASO DEL AGUILA",
+   "kinds": [
+    "position"
+   ],
+   "before": {
+    "lat": 14.680133,
+    "lon": -92.88
+   },
+   "after": {
+    "lat": 14.680133,
+    "lon": -92.2728
+   },
+   "dist_m": 65314
+  },
+  "SP 2140": {
+   "des": "EKA",
+   "name": "EL CARMEN",
+   "kinds": [
+    "elevation"
+   ],
+   "before": {
+    "elev_m": 19202
+   },
+   "after": {
+    "elev_m": 1920.2
+   }
+  }
+ }
+}

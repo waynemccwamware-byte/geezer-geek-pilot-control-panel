@@ -41,6 +41,10 @@
     ['fuel-to-add', 'How Much Fuel to Add?'],
   ];
 
+  // Preview (21-Dec-2026): apps served under the Control Panel's own address, so iOS keeps the Home Screen app full screen.
+  var PATHS = { 'airfield-kml-builder': '/mexican-airstrips/' };
+  var CP_SITE = 'geezer-geek-pilot-control-panel';
+
   if (window.__ggpNav) return;
   window.__ggpNav = NAV_VERSION;
 
@@ -53,12 +57,14 @@
 
   // Which app is this? (deploy previews are "<id>--<site>.netlify.app")
   var site = location.hostname.replace(/\.netlify\.app$/, '').replace(/^[a-z0-9-]+--/, '');
+  var onCP = site === CP_SITE;
+  if (onCP) { CP = location.origin + '/'; for (var p in PATHS) if (location.pathname.indexOf(PATHS[p]) === 0) site = p; }
   var i = -1;
   for (var k = 0; k < APPS.length; k++) if (APPS[k][0] === site) i = k;
   var n = APPS.length;
   var app = function (j) {
     var a = APPS[(j + n) % n];
-    return { url: withLang('https://' + a[0] + '.netlify.app/'), name: L(a[1], a[2]) };
+    return { url: withLang(onCP && PATHS[a[0]] ? location.origin + PATHS[a[0]] : 'https://' + a[0] + '.netlify.app/'), name: L(a[1], a[2]) };
   };
   // An app not in the list (or a local copy) still gets All Apps; prev/next start from the ends.
   var prev = app(i < 0 ? n - 1 : i - 1), next = app(i < 0 ? 0 : i + 1);
