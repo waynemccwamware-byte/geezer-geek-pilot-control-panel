@@ -18,7 +18,9 @@
  */
 (function () {
   'use strict';
-  var NAV_VERSION = 'v1.1 · 02-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
+  var NAV_VERSION = 'v1.2 · 21-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
+  // v1.2 (Wayne, 21-Dec-2026): data-ggp-nav="home" on the <nav> shows only the All Apps button (no arrows, no Cmd-[ / ],
+  // no swipe), for pages that aren't apps: the Open Counts page.
   var CP = 'https://geezer-geek-pilot-control-panel.netlify.app/';
   var APPS = [
     // [netlify site name, English name, Spanish name (only where the app has a Spanish UI)]
@@ -97,9 +99,14 @@
              '<rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/>' +
              '<rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>';
 
+  var homeOnly = function () { var nv = document.getElementById('ggpNav'); return !!(nv && nv.getAttribute('data-ggp-nav') === 'home'); };
   function render() {
     var nav = document.getElementById('ggpNav');
     if (!nav) return;
+    if (homeOnly()) {
+      nav.innerHTML = '<a class="ggp-nav-all" href="' + esc(withLang(CP)) + '" title="GeezerGeek Pilot Apps">' + GRID + '<span>' + L('All Apps', 'Todas las apps') + '</span></a>';
+      return;
+    }
     var tPrev = L('Previous app', 'App anterior') + ' (' + KEY + '[): ' + prev.name;
     var tNext = L('Next app', 'App siguiente') + ' (' + KEY + ']): ' + next.name;
     nav.innerHTML =
@@ -121,7 +128,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.code !== 'BracketLeft' && e.code !== 'BracketRight') return;
     if (!(MAC ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) || e.altKey || e.shiftKey) return;
-    if (!document.getElementById('ggpNav') || e.defaultPrevented) return;   // pages without the nav row keep the browser's keys
+    if (!document.getElementById('ggpNav') || homeOnly() || e.defaultPrevented) return;   // pages without the nav row keep the browser's keys
     e.preventDefault();
     location.href = (e.code === 'BracketLeft' ? prev : next).url;
   }, true);
@@ -157,7 +164,7 @@
 
   document.addEventListener('touchstart', function (e) {
     track = false;
-    if (e.touches.length !== 1) return;
+    if (e.touches.length !== 1 || homeOnly()) return;
     var t = e.touches[0];
     if (t.clientX < EDGE || t.clientX > window.innerWidth - EDGE) return;
     if (blocked(e.target)) return;

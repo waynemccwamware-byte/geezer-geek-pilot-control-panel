@@ -134,7 +134,7 @@ APPS = {
     # v1.4: open-counts page, linked from the Control Panel's "Opened N times" (Wayne, 02-Nov-2026)
     # v1.22: the data-sources page the credit links to (not an app)
     'data-sources': dict(repo='geezer-geek-pilot-control-panel', file='site/data-sources/index.html', label='Data Sources', all_count=False, nav=False, fab=False),
-    'open-counts': dict(repo='geezer-geek-pilot-control-panel', file='site/stats/index.html', label='App Open Counts', all_count=False, nav=False, fab=False),
+    'open-counts': dict(repo='geezer-geek-pilot-control-panel', file='site/stats/index.html', label='App Open Counts', all_count=False, fab=False),   # nav: All Apps button only (data-ggp-nav="home", 21-Dec-2026)
 }
 
 # v1.21 (Wayne, 13-Dec-2026): count only real visits. Runs first thing in the head block, before any app script, and sets

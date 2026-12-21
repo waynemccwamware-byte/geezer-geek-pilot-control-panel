@@ -350,7 +350,9 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
 </head>
 <body>
 <div class="rig">
-  <div class="callsign-row"><h1>App Open Counts</h1><span class="ver mono">v1.16</span></div>
+  <!-- v1.17 (Wayne, 21-Dec-2026): All Apps button (shared ggp-nav.js, home-only: no arrows) -->
+  <div class="ggp-nav-row"><nav id="ggpNav" class="ggp-nav" data-ggp-nav="home" aria-label="GeezerGeek Pilot apps"></nav></div>
+  <div class="callsign-row"><h1>App Open Counts</h1><span class="ver mono">v1.17</span></div>
   <p class="purpose-line"><span class="purpose-label">Purpose:</span> How many times each GeezerGeek Pilot app has been opened, and by how many visitors, each list most first. Reading these numbers doesn't add to them.</p>
 
   <!-- v1.12 (Wayne, 28-Nov-2026): Per day chart moved to the top; grey notes stay at the very bottom -->
@@ -1037,6 +1039,7 @@ body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:c
   }
 })();
 </script>
+<script src="https://geezer-geek-pilot-control-panel.netlify.app/ggp-nav.js" defer></script>
 <!-- GGP-FOOTER-JS END -->
 <!-- v1.24 (13-Nov-2026): in the installed home-screen app, iOS keeps links to this site's own pages inside the app
      window (scope "./"), so /reference would replace the Control Panel with no way back. When running standalone, point
