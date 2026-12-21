@@ -64,6 +64,11 @@ What the blocks do:
   preview, `?ggp-count-test=1` sends to that preview's own `/api/hit`, which writes to a separate test store.
   Fly the Approach — at any Airport joins the master's APPS (it carried a hand copy of v1.20 with Mexican Airstrips'
   feedback label); SITES gains the two Fly apps.
+- `zoom90` (APPS option, 21-Dec-2026): on computers (≥ 900 px wide, mouse/trackpad) the head block adds
+  `html{ zoom:.9 }`, the page at 90% as Cmd-minus draws it; phones and tablets unchanged. Off by default; switch an app on
+  when it is next worked on, after checking its maps, 3-D, charts and anything placed from getBoundingClientRect or
+  pointer positions in Chrome and Safari (Safari may give rects without the zoom: divide by rect.width / offsetWidth, as
+  the Control Panel's Jump to app menu does). The Control Panel has the same rule in its own CSS (v1.60).
 - The Control Panel maps the footer's colors to its light/dark tokens with one rule in its own CSS
   (`body .ggp-footer { --ggp-amber: var(--amber); … }`).
 
