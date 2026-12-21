@@ -98,11 +98,6 @@ INSTALL_ICON = ('<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke=
 # es: the page has a Spanish UI (v1.15); without it only the footer follows a Spanish choice.
 # nav: load the shared ‹ All Apps › nav (default True; off for the Control Panel and pages that are not apps), v1.17.
 # fab: show the floating Feedback button at the bottom right (default True; off for pages that are not apps), v1.18.
-# zoom90: on computers draw the whole page at 90%, as the browser's own Cmd-minus would (Wayne, 21-Dec-2026, after the
-#   Control Panel v1.60 did it in its own CSS). Default False: an app is switched on when it is next worked on, after its
-#   maps, 3-D, charts and anything placed from getBoundingClientRect / pointer positions are checked in Chrome and Safari
-#   (Safari may report rects without CSS zoom; divide by the measured ratio rect.width / offsetWidth, as the Control
-#   Panel's Jump to app menu does). Adding the flag changes only that app's head block; no VERSION bump needed.
 # all_count: also hit the shared Tally counter wamware/ggp-all (default True), whose `visitor` is unique visitors
 #   across every app (v1.12, Wayne 10-Nov-2026). Off for pages that are not apps (the stats page, the airports map).
 APPS = {
@@ -306,14 +301,7 @@ LANG_CSS = '''
 def head_block(cfg):
     core = LANG_CORE.replace('__I18N__', 'true' if cfg.get('es') else 'false').replace(
         '__SITES__', '[' + ','.join(f"'{x}'" for x in SITES) + ']')
-    css = LANG_CSS + (ZOOM90_CSS if cfg.get('zoom90') else '')
-    return CSS.replace('/*__LANG_CSS__*/', css).replace('<!--__LANG_JS__-->', '<script>' + COUNT_GUARD + core + '</script>')
-
-
-# zoom90 (see APPS): computers only; phones and tablets keep their size.
-ZOOM90_CSS = '''
-/* zoom90 (App Conventions §3b, 21-Dec-2026): on computers the page at 90%, as Cmd-minus */
-@media (min-width:900px) and (hover:hover) and (pointer:fine){ html{ zoom:.9; } }'''
+    return CSS.replace('/*__LANG_CSS__*/', LANG_CSS).replace('<!--__LANG_JS__-->', '<script>' + COUNT_GUARD + core + '</script>')
 
 
 CSS = f'''<!-- GGP-FOOTER-CSS START {VERSION} · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
