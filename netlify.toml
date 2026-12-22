@@ -112,13 +112,7 @@
   status = 200
   force = true
 
-# the Flight Log Hub stays at its own address (Google sign-in is tied to it)
-[[redirects]]
-  from = "/calibrating/hub/*"
-  to = "https://calibrating-plan-to-actual.netlify.app/hub/:splat"
-  status = 302
-  force = true
-
+# includes the Flight Log Hub (/calibrating/hub/) from 22-Dec-2026; only its Google Drive connect step opens the app's own address
 [[redirects]]
   from = "/calibrating/*"
   to = "https://calibrating-plan-to-actual.netlify.app/:splat"
