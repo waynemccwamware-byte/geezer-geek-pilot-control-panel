@@ -18,7 +18,7 @@
  */
 (function () {
   'use strict';
-  var NAV_VERSION = 'v1.6 · 21-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
+  var NAV_VERSION = 'v1.7 · 21-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
   // v1.2 (Wayne, 21-Dec-2026): data-ggp-nav="home" on the <nav> shows only the All Apps button (no arrows, no Cmd-[ / ],
   // no swipe), for pages that aren't apps: the Open Counts page.
   var CP = 'https://geezer-geek-pilot-control-panel.netlify.app/';
@@ -54,7 +54,8 @@
     'tec-route-lookup': '/tec-routes/',
     'fuel-to-add': '/fuel-to-add/',
     'atc-chair-fly-trainer': '/atc-chair-fly/',
-    'clearance-delivery': '/clearance-delivery/'
+    'clearance-delivery': '/clearance-delivery/',
+    'tracking-piston-ga-accidents': '/accident-tracking/'
   };
   var CP_SITE = 'geezer-geek-pilot-control-panel';
   var HOME = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
@@ -146,6 +147,15 @@
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
+
+  // v1.7: in full screen, a link from one app to another that is also served here stays full screen (GA Accident Stats <-> Tracking)
+  if (HOME && onCP) document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href^="https://"]');
+    if (!a || a.target === '_blank' || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    var m = /^([a-z0-9-]+)\.netlify\.app$/.exec(a.hostname), to = m && PATHS[m[1]];
+    if (!to || a.pathname !== '/') return;
+    e.preventDefault(); location.href = to + a.search + a.hash;
+  });
 
   // ---- keyboard: Cmd-[ / Cmd-] on a Mac (Ctrl-[ / Ctrl-] elsewhere) = previous / next app ----
   // Takes over the browser's own Back / Forward for that key on these pages (the Back button still works).
