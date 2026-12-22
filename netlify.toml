@@ -121,7 +121,7 @@
 
 [[redirects]]
   from = "/calibrating/*"
-  to = "https://calibrating-plan-to-actual.netlify.app/:splat"
+  to = "https://deploy-preview-26--calibrating-plan-to-actual.netlify.app/:splat"
   status = 200
   force = true
 
