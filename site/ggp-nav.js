@@ -18,7 +18,7 @@
  */
 (function () {
   'use strict';
-  var NAV_VERSION = 'v1.3 · 21-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
+  var NAV_VERSION = 'v1.4 · 21-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
   // v1.2 (Wayne, 21-Dec-2026): data-ggp-nav="home" on the <nav> shows only the All Apps button (no arrows, no Cmd-[ / ],
   // no swipe), for pages that aren't apps: the Open Counts page.
   var CP = 'https://geezer-geek-pilot-control-panel.netlify.app/';
@@ -42,7 +42,12 @@
   ];
 
   // v1.3 (21-Dec-2026): apps served under the Control Panel's own address, so iOS keeps the Home Screen app full screen.
-  var PATHS = { 'airfield-kml-builder': '/mexican-airstrips/' };
+  var PATHS = {
+    'airfield-kml-builder': '/mexican-airstrips/',
+    'fly-the-approach-at-any-airport': '/fly-the-approach/',
+    'fly-the-route': '/fly-the-route/',
+    'emergency-airstrips-mexico': '/emergency-airstrips/'
+  };
   var CP_SITE = 'geezer-geek-pilot-control-panel';
   var HOME = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 
@@ -119,7 +124,12 @@
     nav.innerHTML =
       '<a class="ggp-nav-arrow" href="' + esc(prev.url) + '" title="' + esc(tPrev) + '" aria-label="' + esc(tPrev) + '">&lsaquo;</a>' +
       '<a class="ggp-nav-all" href="' + esc(withLang(CP)) + '" title="GeezerGeek Pilot Apps">' + GRID + '<span>' + L('All Apps', 'Todas las apps') + '</span></a>' +
-      '<a class="ggp-nav-arrow" href="' + esc(next.url) + '" title="' + esc(tNext) + '" aria-label="' + esc(tNext) + '">&rsaquo;</a>';
+      '<a class="ggp-nav-arrow" href="' + esc(next.url) + '" title="' + esc(tNext) + '" aria-label="' + esc(tNext) + '">&rsaquo;</a>' +
+      // v1.4: full screen has no browser Reload, so the row gets one
+      (HOME && onCP ? '<a class="ggp-nav-reload" href="#" title="' + L('Reload', 'Recargar') + '" aria-label="' + L('Reload', 'Recargar') + '">' +
+        '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></a>' : '');
+    var rl = nav.querySelector('.ggp-nav-reload');
+    if (rl) rl.addEventListener('click', function (e) { e.preventDefault(); location.reload(); });
     // Line the row up with the title under it (apps indent their title rows differently).
     var row = nav.parentElement, below = row && row.classList.contains('ggp-nav-row') ? row.nextElementSibling : null;
     if (below) {
