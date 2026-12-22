@@ -45,7 +45,7 @@
   var PATHS = {
     'airfield-kml-builder': '/mexican-airstrips/',
     'fly-the-approach-at-any-airport': '/fly-the-approach/',
-    // 'fly-the-route': '/fly-the-route/',   on hold, see FULL in index.html
+    'fly-the-route': '/fly-the-route/',
     'emergency-airstrips-mexico': '/emergency-airstrips/'
   };
   var CP_SITE = 'geezer-geek-pilot-control-panel';

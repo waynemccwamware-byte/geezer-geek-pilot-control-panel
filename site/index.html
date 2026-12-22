@@ -693,7 +693,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.63</span>
+        <span class="ver mono">v1.64</span>
       </div>
     </div>
     <div class="intro">
@@ -708,6 +708,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
         <h2 class="group-label" data-es="Nuevas" id="grp-new">New</h2>
         <div class="app-row">
           <!-- v1.53 (13-Dec-2026): footer v1.21 — where-from counts to /api/hit (netlify/functions/hit.mjs), Share taps counted, previews/local copies/automation/?ggp-me=1 not counted (Tally POSTs become reads). Open Counts v1.14 shows Where from. -->
+<!-- v1.64 (21-Dec-2026, Wayne): Fly the Route full screen too. -->
 <!-- v1.63 (21-Dec-2026, Wayne): Fly the Approach and Planning Emergency Airstrips full screen too, as v1.62; Fly the Route is set up but not switched on yet. -->
 <!-- v1.62 (21-Dec-2026, Wayne; Deploy Preview #14, checked on his iPhone): opened from a Home Screen icon, Mexican Airstrips opens under this address (/mexican-airstrips/, netlify.toml) so it stays full screen; browser tabs are unchanged. -->
 <!-- v1.61 (21-Dec-2026): v1.60's 90% page zoom on computers taken back out (Wayne); same as v1.59. -->
@@ -1377,7 +1378,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
     const FULL = {
       'https://airfield-kml-builder.netlify.app/': '/mexican-airstrips/',
       'https://fly-the-approach-at-any-airport.netlify.app/': '/fly-the-approach/',
-      // 'https://fly-the-route.netlify.app/': '/fly-the-route/',   ready; on hold until a full route check (FAA ADDS over quota, 21-Dec-2026)
+      'https://fly-the-route.netlify.app/': '/fly-the-route/',
       'https://emergency-airstrips-mexico.netlify.app/': '/emergency-airstrips/',
     };
     document.querySelectorAll('a.app-cell').forEach((a) => {
