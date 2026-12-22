@@ -102,7 +102,7 @@
 
 [[redirects]]
   from = "/accident-tracking/*"
-  to = "https://tracking-piston-ga-accidents.netlify.app/:splat"
+  to = "https://deploy-preview-5--tracking-piston-ga-accidents.netlify.app/:splat"
   status = 200
   force = true
 
