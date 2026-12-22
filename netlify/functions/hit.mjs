@@ -35,7 +35,8 @@ const APPS = ['geezer-geek-pilot-control-panel', 'claude-foreflight-primer', 'pi
   'fly-the-route', 'fly-the-approach-at-any-airport'];
 // v1.62: apps also served under the Control Panel's address (full screen from a Home Screen icon) send its Origin
 const CP_HOST = 'geezer-geek-pilot-control-panel.netlify.app';
-const FULL_SCREEN = ['airfield-kml-builder', 'fly-the-approach-at-any-airport', 'fly-the-route', 'emergency-airstrips-mexico'];
+const FULL_SCREEN = ['airfield-kml-builder', 'fly-the-approach-at-any-airport', 'fly-the-route', 'emergency-airstrips-mexico',
+  'piston-ga-stats', 'weather-history-probability', 'digital-autopilots-quiz', 'claude-foreflight-primer', 'tec-route-lookup', 'fuel-to-add', 'atc-chair-fly-trainer', 'clearance-delivery'];
 const START_DAY = '2026-12-13';   // first day of where-from counting
 const TZ = 'America/Los_Angeles';
 const BOT_RE = /HeadlessChrome|Headless|bot\b|bot\/|crawler|spider|slurp|Lighthouse|PhantomJS|Playwright|Puppeteer|Selenium|facebookexternalhit|WhatsApp|Twitterbot|Slackbot|Discordbot|TelegramBot|Applebot|bingpreview|curl\/|python-requests|Go-http-client|node-fetch|axios|wget/i;

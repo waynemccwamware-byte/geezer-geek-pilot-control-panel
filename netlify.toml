@@ -51,6 +51,55 @@
   status = 200
   force = true
 
+# v1.65 (21-Dec-2026): eight more
+[[redirects]]
+  from = "/accident-stats/*"
+  to = "https://piston-ga-stats.netlify.app/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/weather-history/*"
+  to = "https://weather-history-probability.netlify.app/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/autopilots-quiz/*"
+  to = "https://digital-autopilots-quiz.netlify.app/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/claude-foreflight-primer/*"
+  to = "https://claude-foreflight-primer.netlify.app/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/tec-routes/*"
+  to = "https://tec-route-lookup.netlify.app/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/fuel-to-add/*"
+  to = "https://fuel-to-add.netlify.app/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/atc-chair-fly/*"
+  to = "https://atc-chair-fly-trainer.netlify.app/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/clearance-delivery/*"
+  to = "https://clearance-delivery.netlify.app/:splat"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/ggp-fullscreen.js"
   [headers.values]
