@@ -33,6 +33,9 @@ const APPS = ['geezer-geek-pilot-control-panel', 'claude-foreflight-primer', 'pi
   'weather-history-probability', 'digital-autopilots-quiz', 'tec-route-lookup', 'clearance-delivery', 'atc-chair-fly-trainer',
   'days-flight-schedule', 'fuel-to-add', 'airfield-kml-builder', 'calibrating-plan-to-actual', 'emergency-airstrips-mexico',
   'fly-the-route', 'fly-the-approach-at-any-airport'];
+// v1.62: apps also served under the Control Panel's address (full screen from a Home Screen icon) send its Origin
+const CP_HOST = 'geezer-geek-pilot-control-panel.netlify.app';
+const FULL_SCREEN = ['airfield-kml-builder'];
 const START_DAY = '2026-12-13';   // first day of where-from counting
 const TZ = 'America/Los_Angeles';
 const BOT_RE = /HeadlessChrome|Headless|bot\b|bot\/|crawler|spider|slurp|Lighthouse|PhantomJS|Playwright|Puppeteer|Selenium|facebookexternalhit|WhatsApp|Twitterbot|Slackbot|Discordbot|TelegramBot|Applebot|bingpreview|curl\/|python-requests|Go-http-client|node-fetch|axios|wget/i;
@@ -137,7 +140,7 @@ async function record(req, context) {
   if (!APPS.includes(app)) ex = 'unknown';
   else if (BOT_RE.test(ua) || !ua) ex = 'bot';
   else if (test) { if (oHost !== reqHost) ex = 'preview'; }              // a test hit must come from this preview itself
-  else if (oHost !== `${app}.netlify.app`) ex = 'preview';                // deploy/branch previews, local copies, other sites
+  else if (oHost !== `${app}.netlify.app` && !(oHost === CP_HOST && FULL_SCREEN.includes(app))) ex = 'preview';                // deploy/branch previews, local copies, other sites
 
   const geo = (context && context.geo) || {};
   const cc = clip(geo.country && geo.country.code, 2).toUpperCase();

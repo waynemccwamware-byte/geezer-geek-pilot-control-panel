@@ -22,3 +22,18 @@
     Cache-Control = "public, max-age=0, must-revalidate"
     Content-Type = "text/javascript; charset=utf-8"
     Access-Control-Allow-Origin = "*"
+
+# v1.62 (21-Dec-2026, Wayne): Mexican Airstrips passed through live under this address, so a Control Panel opened from a
+# Home Screen icon keeps it full screen on iPhone (iOS adds browser bars to any other address). Only Home Screen users
+# are linked here (index.html, ggp-nav.js); everyone else goes to airfield-kml-builder.netlify.app as before.
+[[redirects]]
+  from = "/mexican-airstrips/*"
+  to = "https://airfield-kml-builder.netlify.app/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/ggp-fullscreen.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    Content-Type = "text/javascript; charset=utf-8"
