@@ -108,7 +108,7 @@
 
 [[redirects]]
   from = "/flight-schedule/*"
-  to = "https://deploy-preview-7--days-flight-schedule.netlify.app/:splat"
+  to = "https://days-flight-schedule.netlify.app/:splat"
   status = 200
   force = true
 
