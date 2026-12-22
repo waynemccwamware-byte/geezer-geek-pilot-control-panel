@@ -18,7 +18,7 @@
  */
 (function () {
   'use strict';
-  var NAV_VERSION = 'v1.7 · 21-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
+  var NAV_VERSION = 'v1.8 · 21-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
   // v1.2 (Wayne, 21-Dec-2026): data-ggp-nav="home" on the <nav> shows only the All Apps button (no arrows, no Cmd-[ / ],
   // no swipe), for pages that aren't apps: the Open Counts page.
   var CP = 'https://geezer-geek-pilot-control-panel.netlify.app/';
@@ -55,7 +55,8 @@
     'fuel-to-add': '/fuel-to-add/',
     'atc-chair-fly-trainer': '/atc-chair-fly/',
     'clearance-delivery': '/clearance-delivery/',
-    'tracking-piston-ga-accidents': '/accident-tracking/'
+    'tracking-piston-ga-accidents': '/accident-tracking/',
+    'days-flight-schedule': '/flight-schedule/'
   };
   var CP_SITE = 'geezer-geek-pilot-control-panel';
   var HOME = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);

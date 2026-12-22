@@ -106,6 +106,12 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "/flight-schedule/*"
+  to = "https://days-flight-schedule.netlify.app/:splat"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/ggp-fullscreen.js"
   [headers.values]
