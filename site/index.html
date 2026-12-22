@@ -693,7 +693,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.65</span>
+        <span class="ver mono">v1.66</span>
       </div>
     </div>
     <div class="intro">
@@ -708,6 +708,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
         <h2 class="group-label" data-es="Nuevas" id="grp-new">New</h2>
         <div class="app-row">
           <!-- v1.53 (13-Dec-2026): footer v1.21 — where-from counts to /api/hit (netlify/functions/hit.mjs), Share taps counted, previews/local copies/automation/?ggp-me=1 not counted (Tally POSTs become reads). Open Counts v1.14 shows Where from. -->
+<!-- v1.66 (21-Dec-2026, Wayne; voice readbacks tested on his iPhone, Deploy Preview #17): the two ATC trainers full screen on iPhone and iPad too. -->
 <!-- v1.65 (21-Dec-2026, Wayne): eight more apps full screen; the two ATC trainers only on computers for now. -->
 <!-- v1.64 (21-Dec-2026, Wayne): Fly the Route full screen too. -->
 <!-- v1.63 (21-Dec-2026, Wayne): Fly the Approach and Planning Emergency Airstrips full screen too, as v1.62; Fly the Route is set up but not switched on yet. -->
@@ -1387,14 +1388,10 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       'https://claude-foreflight-primer.netlify.app/': '/claude-foreflight-primer/',
       'https://tec-route-lookup.netlify.app/': '/tec-routes/',
       'https://fuel-to-add.netlify.app/': '/fuel-to-add/',
-    };
-    // v1.65: the two apps that listen to the pilot stay in the browser sheet on iPhone and iPad (Apple's speech recognition in
-    // Home Screen apps is unproven); on in previews, to test it there. Same rule in ggp-nav.js.
-    const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (!IOS || location.hostname.includes('--')) Object.assign(FULL, {
       'https://atc-chair-fly-trainer.netlify.app/': '/atc-chair-fly/',
       'https://clearance-delivery.netlify.app/': '/clearance-delivery/',
-    });
+    };
+
     document.querySelectorAll('a.app-cell').forEach((a) => {
       const u = new URL(a.href), to = FULL[u.origin + u.pathname];
       if (to) a.href = to + u.search;
