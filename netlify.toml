@@ -112,6 +112,19 @@
   status = 200
   force = true
 
+# the Flight Log Hub stays at its own address (Google sign-in is tied to it)
+[[redirects]]
+  from = "/calibrating/hub/*"
+  to = "https://calibrating-plan-to-actual.netlify.app/hub/:splat"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/calibrating/*"
+  to = "https://calibrating-plan-to-actual.netlify.app/:splat"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/ggp-fullscreen.js"
   [headers.values]
