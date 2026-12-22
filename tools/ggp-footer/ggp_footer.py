@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = 'v1.22 · 20-Dec-2026'
+VERSION = 'v1.23 · 21-Dec-2026'
 
 CONTROL_PANEL_URL = 'https://geezer-geek-pilot-control-panel.netlify.app/'
 # v1.14: the Control Panel's /reference function serves the Reference Materials Doc as an inline PDF
@@ -28,6 +28,7 @@ CONTROL_PANEL_URL = 'https://geezer-geek-pilot-control-panel.netlify.app/'
 REFERENCE_URL = CONTROL_PANEL_URL + 'reference'
 YOUTUBE_URL = 'https://youtube.com/@GeezerGeekPilot'
 AIRPORTS_URL = CONTROL_PANEL_URL + 'airports/'   # Wayne's airports-visited map (v1.2)
+# v1.23 (21-Dec-2026): window.ggpSite, set by an app served under the Control Panel's address, names it in the counts (own ggp-vid too).
 # v1.22 (20-Dec-2026, Wayne): "Data sources" in the credit line, after Reference Materials: the Control Panel page listing where the
 # 3-D apps get their terrain, imagery, buildings, obstacles, trees, airports, airspace and approaches
 DATA_URL = CONTROL_PANEL_URL + 'data-sources/'
@@ -406,11 +407,12 @@ JS = f'''<!-- GGP-FOOTER-JS START {VERSION} · shared footer script, App Convent
     try {{
       let vid = '', fresh = 0;
       try {{
-        vid = localStorage.getItem('ggp-vid') || '';
+        const VK = window.ggpSite ? 'ggp-vid.' + window.ggpSite : 'ggp-vid';   // an app under the Control Panel's address keeps its own id
+        vid = localStorage.getItem(VK) || '';
         if (!/^[0-9a-f]{{16}}$/.test(vid)) {{
           vid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
-          localStorage.setItem('ggp-vid', vid);
-          fresh = !evName && localStorage.getItem('ggp-vid') === vid ? 1 : 0;
+          localStorage.setItem(VK, vid);
+          fresh = !evName && localStorage.getItem(VK) === vid ? 1 : 0;
         }}
       }} catch (e) {{ vid = ''; }}
       const ua = navigator.userAgent || '';
@@ -419,7 +421,7 @@ JS = f'''<!-- GGP-FOOTER-JS START {VERSION} · shared footer script, App Convent
       const hs = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 1 : 0;
       let ref = '';
       try {{ ref = document.referrer ? new URL(document.referrer).hostname : ''; }} catch (e) {{}}
-      const body = JSON.stringify({{ app: location.hostname.split('.')[0].replace(/^[a-z0-9-]+--/, ''), ev: evName, vid, fresh, dev, hs, ref,
+      const body = JSON.stringify({{ app: window.ggpSite || location.hostname.split('.')[0].replace(/^[a-z0-9-]+--/, ''), ev: evName, vid, fresh, dev, hs, ref,
         es: window.ggpLang && window.ggpLang.es ? 1 : 0 }});
       const url = (test ? location.origin + '/' : '{CONTROL_PANEL_URL}') + 'api/hit';
       // text/plain body, so no CORS preflight; sendBeacon also survives the page closing or the mail app taking over

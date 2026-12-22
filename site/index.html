@@ -693,7 +693,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.61 full-screen test</span>
+        <span class="ver mono">v1.62</span>
       </div>
     </div>
     <div class="intro">
@@ -708,6 +708,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
         <h2 class="group-label" data-es="Nuevas" id="grp-new">New</h2>
         <div class="app-row">
           <!-- v1.53 (13-Dec-2026): footer v1.21 — where-from counts to /api/hit (netlify/functions/hit.mjs), Share taps counted, previews/local copies/automation/?ggp-me=1 not counted (Tally POSTs become reads). Open Counts v1.14 shows Where from. -->
+<!-- v1.62 (21-Dec-2026, Wayne; Deploy Preview #14, checked on his iPhone): opened from a Home Screen icon, Mexican Airstrips opens under this address (/mexican-airstrips/, netlify.toml) so it stays full screen; browser tabs are unchanged. -->
 <!-- v1.61 (21-Dec-2026): v1.60's 90% page zoom on computers taken back out (Wayne); same as v1.59. -->
 <!-- v1.51 (12-Dec-2026): Fly the Route moves into New for 60 days (Wayne), back to Time, Route & Fuel Planning on 10-Feb-2027. -->
           <!-- v1.50 (10-Dec-2026): card graphic: a Spotlight view of the real LA Class B 5,000-10,000 shelf at a gentle 3-D angle (tools/new-card/fly-the-route-card.py). v1.49: Fly the Route — thru 3D Airspace added here (middle of the row, Wayne), static card (not in New yet; Wayne). Graphic: its vertical profile, the route climbing to cruise under a Class B shelf, through a Class C and down into the arrival -->
@@ -829,7 +830,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
           <!-- v1.28 (21-Nov-2026): Mexican Airstrips moves into New for 60 days (YouTube intro posted 21-Nov-2026); card graphic is the
                app's 3-D view (runway 16/34, pattern at TPA, visual approaches), perspective precomputed per frame and animated as SVG. v1.29 (22-Nov-2026): pattern redrawn as the app draws it,
                centered on the runway: downwinds ½ NM either side, base turns ½ NM past each end, all at TPA (Wayne). v1.30 (22-Nov-2026): no finals legs, as in the app's 3-D view (Wayne) -->
-          <a class="app-cell" href="/mexican-airstrips/" data-es-aria-label="Abrir Pistas mexicanas para tu EFB y simulador" aria-label="Open Mexican Airstrips for your EFB and Sim">
+          <a class="app-cell" href="https://airfield-kml-builder.netlify.app/" data-es-aria-label="Abrir Pistas mexicanas para tu EFB y simulador" aria-label="Open Mexican Airstrips for your EFB and Sim">
             <h3 class="app-name" data-es="Pistas mexicanas para tu EFB y simulador">Mexican Airstrips for your EFB and Sim</h3>
             <svg class="app-preview preview-wide" viewBox="0 0 400 104" role="img" aria-label="A remote airstrip in a slowly turning 3-D view: runway 16/34, the dashed traffic pattern at 2,210 feet, and visual approach paths with 2 and 5 NM fixes">
             <rect width="400" height="104" fill="#0d1117"/>
@@ -1368,6 +1369,16 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
   //     it never needs its own list: add, move or rename a card and the pull-down follows. Picking an entry opens that app
   //     directly (same window, like a card tap; the Checklists & Reference links open in a new window as their cards do).
   //     Each app counts its own open, so the counts are unchanged. ---
+  // v1.62: from a Home Screen icon, apps that are served under this address open there, so iOS adds no browser bars.
+  // Runs before the Jump to app menu copies the cards' links. To undo for an app, remove its line.
+  (() => {
+    if (!(navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches)) return;
+    const FULL = { 'https://airfield-kml-builder.netlify.app/': '/mexican-airstrips/' };
+    document.querySelectorAll('a.app-cell').forEach((a) => {
+      const u = new URL(a.href), to = FULL[u.origin + u.pathname];
+      if (to) a.href = to + u.search;
+    });
+  })();
   (() => {
     const L = (en, es) => (window.ggpLang ? window.ggpLang.L(en, es) : en);
     const cells = [];

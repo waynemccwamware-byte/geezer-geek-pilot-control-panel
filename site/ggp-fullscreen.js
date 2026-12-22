@@ -1,4 +1,4 @@
-/* GeezerGeek Pilot full-screen helper v0.1 (21-Dec-2026, preview). For an app served under the Control Panel's own address.
+/* GeezerGeek Pilot full-screen helper v1.0 (21-Dec-2026). The one copy, loaded by each app served under the Control Panel's own address.
  * In the Home Screen app there is no browser bar, so:
  *  1. a file made on the page (KML, X-Plane zip, video) goes to the iOS share sheet (Save to Files, AirDrop, Mail) instead of
  *     a download, which can open the file over the app with no way back (WebKit bug 290847);

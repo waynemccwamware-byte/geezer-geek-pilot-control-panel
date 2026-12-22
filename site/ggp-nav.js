@@ -18,7 +18,7 @@
  */
 (function () {
   'use strict';
-  var NAV_VERSION = 'v1.2 · 21-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
+  var NAV_VERSION = 'v1.3 · 21-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
   // v1.2 (Wayne, 21-Dec-2026): data-ggp-nav="home" on the <nav> shows only the All Apps button (no arrows, no Cmd-[ / ],
   // no swipe), for pages that aren't apps: the Open Counts page.
   var CP = 'https://geezer-geek-pilot-control-panel.netlify.app/';
@@ -41,9 +41,10 @@
     ['fuel-to-add', 'How Much Fuel to Add?'],
   ];
 
-  // Preview (21-Dec-2026): apps served under the Control Panel's own address, so iOS keeps the Home Screen app full screen.
+  // v1.3 (21-Dec-2026): apps served under the Control Panel's own address, so iOS keeps the Home Screen app full screen.
   var PATHS = { 'airfield-kml-builder': '/mexican-airstrips/' };
   var CP_SITE = 'geezer-geek-pilot-control-panel';
+  var HOME = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 
   if (window.__ggpNav) return;
   window.__ggpNav = NAV_VERSION;
@@ -64,7 +65,7 @@
   var n = APPS.length;
   var app = function (j) {
     var a = APPS[(j + n) % n];
-    return { url: withLang(onCP && PATHS[a[0]] ? location.origin + PATHS[a[0]] : 'https://' + a[0] + '.netlify.app/'), name: L(a[1], a[2]) };
+    return { url: withLang(onCP && HOME && PATHS[a[0]] ? location.origin + PATHS[a[0]] : 'https://' + a[0] + '.netlify.app/'), name: L(a[1], a[2]) };
   };
   // An app not in the list (or a local copy) still gets All Apps; prev/next start from the ends.
   var prev = app(i < 0 ? n - 1 : i - 1), next = app(i < 0 ? 0 : i + 1);
