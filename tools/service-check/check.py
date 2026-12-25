@@ -6,6 +6,7 @@ Checks, read-only (nothing here bumps a counter or changes an app's data):
   2. every Tally counter answers (GET /counters/wamware/<key> only reads)
   3. each app's own Netlify function answers with real data, and FAA data is inside its cycle
   4. the outside sources the apps or their functions pull from (FAA, NOAA, CDNs)
+  5. every app is in every one of this repo's app lists (app_lists.py; also run on every push)
 
   python3 check.py                       # checks only; report to stdout, exit 1 if anything failed
   python3 check.py --history FILE.json   # also append today's counter snapshot to FILE.json
@@ -18,6 +19,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+import app_lists
 
 UA = 'Mozilla/5.0 (GeezerGeek Pilot daily service check; +https://geezer-geek-pilot-control-panel.netlify.app/)'
 TALLY = 'https://tally.yuki.sh/counters/wamware/'
@@ -221,6 +224,10 @@ def main(argv):
     for name, url in UPSTREAMS:
         status, _ = get(url, ranged=True)
         add('Outside sources', name, status in (200, 206), f'HTTP {status}')
+
+    # 5. app lists (25-Dec-2026: Calibrating had been missing from Open Counts' Per day chart since 01-Dec)
+    for name, ok, detail in app_lists.check():
+        add('App lists', name, ok, detail)
 
     # report
     failed = [r for r in results if not r[2]]

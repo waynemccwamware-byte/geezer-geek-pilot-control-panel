@@ -1,0 +1,20 @@
+# Every push and pull request: is every app in every list? (App Conventions §1a "New app checklist")
+# Reads files only. A failure shows a red X on the commit, and GitHub emails whoever pushed it.
+name: App lists
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lists:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/service-check/app_lists.py
