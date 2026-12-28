@@ -64,6 +64,8 @@ What the blocks do:
   preview, `?ggp-count-test=1` sends to that preview's own `/api/hit`, which writes to a separate test store.
   Fly the Approach — at any Airport joins the master's APPS (it carried a hand copy of v1.20 with Mexican Airstrips'
   feedback label); SITES gains the two Fly apps.
+- v1.24 (28-Dec-2026): the English | Español switch works when the address ends in `#something` (it did nothing: the browser
+  treated the reload as a jump within the page). Found in AFAC Airport Contacts, whose links end in an airport code.
 - The Control Panel maps the footer's colors to its light/dark tokens with one rule in its own CSS
   (`body .ggp-footer { --ggp-amber: var(--amber); … }`).
 

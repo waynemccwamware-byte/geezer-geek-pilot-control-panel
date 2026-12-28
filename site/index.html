@@ -458,7 +458,7 @@
   @media screen and (max-width:560px){ body{ padding-top:20px; } }   /* iPhone status-bar fade grays a title at 12 px */
   /* ==== end §3d ==== */
 </style>
-<!-- GGP-FOOTER-CSS START v1.22 · 20-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-CSS START v1.24 · 28-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (function () {
   if (window.ggpCount) return;
@@ -561,7 +561,8 @@
       if (l === 'es' && !es) { try { fetch('https://tally.yuki.sh/counters/wamware/ggp-es-picked', { method: 'POST', keepalive: true }); } catch (e) {} }
       if (l === lang && explicit) return;
       var u = new URL(location.href); u.searchParams.delete('lang');
-      location.replace(u.toString());
+      // v1.24: with a #part in the address, replacing it with itself only jumps within the page, so reload for real
+      if (u.hash && u.toString() === location.href) location.reload(); else location.replace(u.toString());
     }
   };
   // English | Español switch: any .ggp-lang-switch holding buttons with data-ggp-lang="en" / "es".
@@ -1245,7 +1246,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
 
     <p class="disclaimer" data-es="Aviso: no soy instructor de tierra ni instructor de vuelo. Toda la información es de carácter general y debe verificarse con un instructor de vuelo certificado y con tu propia investigación.">Disclaimer: I am neither a ground instructor nor a flight instructor. All information is for general background and should be verified with a certified flight instructor and your own research.</p>
 
-    <!-- GGP-FOOTER START v1.22 · 20-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
+    <!-- GGP-FOOTER START v1.24 · 28-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
 <footer class="ggp-footer" data-ggp-app="GeezerGeek Pilot Apps">
   <div class="ggp-credit">Wayne McClelland (<a href="https://geezer-geek-pilot-control-panel.netlify.app/airports/" target="_blank" rel="noopener" data-es="aeropuertos visitados">airports visited</a>), <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/data-sources/" target="_blank" rel="noopener" data-es="Fuentes de datos">Data sources</a></div>
   <div class="ggp-count" id="ggpCount" data-base="300" data-href="stats/"></div>
@@ -1509,7 +1510,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
     window.addEventListener('pageshow', close);
   })();
 </script>
-<!-- GGP-FOOTER-JS START v1.22 · 20-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-JS START v1.24 · 28-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (() => {
   if (window.__ggpFooter) return;
@@ -1528,11 +1529,12 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
     try {
       let vid = '', fresh = 0;
       try {
-        vid = localStorage.getItem('ggp-vid') || '';
+        const VK = window.ggpSite ? 'ggp-vid.' + window.ggpSite : 'ggp-vid';   // an app under the Control Panel's address keeps its own id
+        vid = localStorage.getItem(VK) || '';
         if (!/^[0-9a-f]{16}$/.test(vid)) {
           vid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
-          localStorage.setItem('ggp-vid', vid);
-          fresh = !evName && localStorage.getItem('ggp-vid') === vid ? 1 : 0;
+          localStorage.setItem(VK, vid);
+          fresh = !evName && localStorage.getItem(VK) === vid ? 1 : 0;
         }
       } catch (e) { vid = ''; }
       const ua = navigator.userAgent || '';
@@ -1541,7 +1543,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       const hs = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 1 : 0;
       let ref = '';
       try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
-      const body = JSON.stringify({ app: location.hostname.split('.')[0].replace(/^[a-z0-9-]+--/, ''), ev: evName, vid, fresh, dev, hs, ref,
+      const body = JSON.stringify({ app: window.ggpSite || location.hostname.split('.')[0].replace(/^[a-z0-9-]+--/, ''), ev: evName, vid, fresh, dev, hs, ref,
         es: window.ggpLang && window.ggpLang.es ? 1 : 0 });
       const url = (test ? location.origin + '/' : 'https://geezer-geek-pilot-control-panel.netlify.app/') + 'api/hit';
       // text/plain body, so no CORS preflight; sendBeacon also survives the page closing or the mail app taking over

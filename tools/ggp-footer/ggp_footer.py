@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = 'v1.23 · 21-Dec-2026'
+VERSION = 'v1.24 · 28-Dec-2026'
 
 CONTROL_PANEL_URL = 'https://geezer-geek-pilot-control-panel.netlify.app/'
 # v1.14: the Control Panel's /reference function serves the Reference Materials Doc as an inline PDF
@@ -28,6 +28,7 @@ CONTROL_PANEL_URL = 'https://geezer-geek-pilot-control-panel.netlify.app/'
 REFERENCE_URL = CONTROL_PANEL_URL + 'reference'
 YOUTUBE_URL = 'https://youtube.com/@GeezerGeekPilot'
 AIRPORTS_URL = CONTROL_PANEL_URL + 'airports/'   # Wayne's airports-visited map (v1.2)
+# v1.24 (28-Dec-2026, Wayne, AFAC Airport Contacts): English | Español did nothing when the address ended in #something; it now reloads.
 # v1.23 (21-Dec-2026): window.ggpSite, set by an app served under the Control Panel's address, names it in the counts (own ggp-vid too).
 # v1.22 (20-Dec-2026, Wayne): "Data sources" in the credit line, after Reference Materials: the Control Panel page listing where the
 # 3-D apps get their terrain, imagery, buildings, obstacles, trees, airports, airspace and approaches
@@ -252,7 +253,8 @@ LANG_CORE = r'''
       if (l === 'es' && !es) { try { fetch('https://tally.yuki.sh/counters/wamware/ggp-es-picked', { method: 'POST', keepalive: true }); } catch (e) {} }
       if (l === lang && explicit) return;
       var u = new URL(location.href); u.searchParams.delete('lang');
-      location.replace(u.toString());
+      // v1.24: with a #part in the address, replacing it with itself only jumps within the page, so reload for real
+      if (u.hash && u.toString() === location.href) location.reload(); else location.replace(u.toString());
     }
   };
   // English | Español switch: any .ggp-lang-switch holding buttons with data-ggp-lang="en" / "es".
