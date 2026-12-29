@@ -13,30 +13,38 @@
 
 const zlib = require('zlib');
 
-const AFAC_URL = process.env.AFAC_XLSX_URL ||
-  'https://www.gob.mx/cms/uploads/attachment/file/1093964/aerodromo-helipuertos-pub-290726.xlsx';
+// 28-Dec-2026: the fallback is the newest edition Mexican Airstrips' weekly check has seen, read from its public site only
+// when AFAC's page can't be read; if that fails too, the edition below. It had stayed at 29-Jul-2026.
+const AFAC_URL = 'https://www.gob.mx/cms/uploads/attachment/file/1121367/aeropuertos-y-aerodromos-pub-161226-16122026.xlsx';
+const LATEST_URL = 'https://airfield-kml-builder.netlify.app/data/afac-latest.json';
+async function fallbackUrl(){
+  try { const r = await fetch(LATEST_URL); const u = r.ok ? (await r.json()).url : ''; return /^https:\/\/www\.gob\.mx\/cms\/uploads\/.+\.xlsx$/i.test(u) ? u : AFAC_URL; }
+  catch (e) { return AFAC_URL; }
+}
 
 let lastHeaders = [];   // v0.60: header texts of the AFAC sheet, listed in source.columns (to see what AFAC does and doesn't publish)
 // v0.60: AFAC's page links the newest edition; read the link from it so new editions are picked up without a code
 // change (Wayne found the 28-Sep-2026 edition while the app still read 29-Jul-2026). AFAC_URL is the fallback.
 const AFAC_PAGE = 'https://www.gob.mx/afac/acciones-y-programas/base-de-datos-de-aerodromos-y-helipuertos';
+// -> { url, live }: live = read from AFAC's page (or set by hand); false = the fallback
 async function latestUrl() {
-  if (process.env.AFAC_XLSX_URL) return AFAC_URL;
+  if (process.env.AFAC_XLSX_URL) return { url: process.env.AFAC_XLSX_URL, live: true };
+  const fallback = async () => ({ url: await fallbackUrl(), live: false });
   try {
     const res = await fetch(AFAC_PAGE, { headers: { 'User-Agent': 'Mozilla/5.0 (GeezerGeekPilot-Apps)', 'Accept': 'text/html' } });
-    if (!res.ok) return AFAC_URL;
+    if (!res.ok) return fallback();
     const html = await res.text();
     const links = [...html.matchAll(/(?:https:\/\/www\.gob\.mx)?\/cms\/uploads\/attachment\/file\/\d+\/[^"'\s<>]*?\.xlsx/gi)].map(m => m[0])
       .filter(u => /aerodromo/i.test(u));
-    if (!links.length) return AFAC_URL;
+    if (!links.length) return fallback();
     // newest by the pub-DDMMYY date in the file name
     const key = u => { const m = u.match(/pub-(\d{2})(\d{2})(\d{2})/); return m ? m[3] + m[2] + m[1] : ''; };
     links.sort((a, b) => key(b).localeCompare(key(a)));
     const u = links[0];
-    return u.startsWith('http') ? u : 'https://www.gob.mx' + u;
-  } catch (e) { return AFAC_URL; }
+    return { url: u.startsWith('http') ? u : 'https://www.gob.mx' + u, live: true };
+  } catch (e) { return fallback(); }
 }
-let cache = null;          // { at, body } — kept while the function instance stays warm
+let cache = null;          // { at, live, body } — kept while the function instance stays warm
 const TTL_MS = 6 * 3600 * 1000;
 
 // ---- minimal XLSX (zip) reader -------------------------------------------------------------
@@ -171,17 +179,17 @@ const NO_RUNWAY = /^(HELIPUERTO|BARCO-HELIPUERTO|HELIPLATAFORMA|PLATAFORMA-HELIP
 exports.handler = async (event) => {
   const all = event && event.queryStringParameters && event.queryStringParameters.all === '1';
   try {
-    if (!cache || Date.now() - cache.at > TTL_MS) {
-      const url = await latestUrl();
+    if (!cache || Date.now() - cache.at > (cache.live ? TTL_MS : 15 * 60e3)) {
+      const { url, live } = await latestUrl();
       const res = await fetch(url, { headers: { 'User-Agent': 'GeezerGeekPilot-AirfieldKML/0.1' } });
       if (!res.ok) throw new Error(`AFAC download failed: HTTP ${res.status}`);
       const buf = Buffer.from(await res.arrayBuffer());
       const records = toRecords(readSheet(unzip(buf)));
-      const source = { name: 'AFAC — Aeródromos y helipuertos (gob.mx)', url, edition: editionFromUrl(url), page: AFAC_PAGE, found: url !== AFAC_URL,
+      const source = { name: 'AFAC — Aeródromos y helipuertos (gob.mx)', url, edition: editionFromUrl(url), page: AFAC_PAGE, found: live,
                        fetched: new Date().toISOString(), rows: records.length, columns: lastHeaders };
       const runways = records.filter(r => !NO_RUNWAY.test(norm(r.type)));
       cache = {
-        at: Date.now(),
+        at: Date.now(), live,
         all: JSON.stringify({ source: { ...source, count: records.length }, records }),
         body: JSON.stringify({ source: { ...source, count: runways.length }, records: runways }),
       };

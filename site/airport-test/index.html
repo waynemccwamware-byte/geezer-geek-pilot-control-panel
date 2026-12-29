@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Shared airport search: test page</title>
+<!-- 28-Dec-2026: unlisted page to try site/ggp-airport.js (App Conventions §3j) on a deploy preview before it reaches the apps. -->
+<style>
+:root{ --bg-panel:#1b222c; --bezel:#2c3644; --text-primary:#e7e4dc; --text-muted:#8b95a5; --amber:#f5a623; }
+body{ margin:0 auto; max-width:560px; padding:20px 16px; background:#10141a; color:var(--text-primary); font:15px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+h1{ font-size:19px; margin:0 0 6px; } p{ color:var(--text-muted); font-size:13px; margin:0 0 14px; }
+input{ width:100%; box-sizing:border-box; height:44px; padding:0 12px; font-size:17px; color:var(--text-primary); background:#10141a; border:1px solid var(--bezel); border-radius:8px; }
+#out{ margin-top:16px; white-space:pre-line; }
+</style>
+</head>
+<body>
+<h1>Shared airport search: test page</h1>
+<p>The airport field every GeezerGeek Pilot app uses. Try CPQ, MX-1366, SQA, MMLT or KSBA.</p>
+<input id="q"><div id="out" role="status"></div>
+<script src="/ggp-airport.js"></script>
+<script>
+let cur = '';
+GGPAirport.attach(document.getElementById('q'), { label: 'Airport', get: () => cur, set: async (code, row) => {
+  cur = code; const out = document.getElementById('out'); if (!code){ out.textContent = ''; return; }
+  const r = row || await GGPAirport.lookup(code);
+  out.textContent = r ? `${r.code} · ${r.name}\n${[r.city, r.st, r.country].filter(Boolean).join(', ')}\nSource: ${r.src}\n${r.lat != null ? r.lat.toFixed(5) + ', ' + r.lon.toFixed(5) : ''}` : `${code}: not found`;
+} });
+</script>
+</body>
+</html>
