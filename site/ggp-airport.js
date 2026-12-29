@@ -1,4 +1,7 @@
-/* GeezerGeek Pilot shared airport entry (App Conventions §3j), v1.2, 17-Dec-2026
+/* GeezerGeek Pilot shared airport entry (App Conventions §3j), v1.3, 28-Dec-2026
+ * v1.3 (28-Dec-2026, Wayne, Mexican Airstrips: CPQ was listed twice and "CPQ" opened OurAirports' copy, which has no runway):
+ *   OurAirports' copy of an AFAC airstrip (Mexican, no ICAO code, its local code = an AFAC designator, within 25 km) is listed
+ *   as the AFAC airstrip, once, also when its OurAirports code (MX-1366) is typed. lookup() of those codes gives the AFAC row.
  * v1.2 (17-Dec-2026, Wayne, iPhone from a Gmail link, Fly the Approach: the list of matches sat well above the field): the list
  *   is placed in page coordinates (position:absolute, the field's place plus the page scroll), not fixed to the window. On an
  *   iPhone the keyboard shifts the visible part of the page without telling a fixed element, so a fixed list drifted off the
@@ -106,6 +109,8 @@
     })).catch(e => { afacP = null; return []; }));
   }
 
+  const near = (a, b) => a.lat != null && Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180)) < 0.225;   // 25 km
+
   // ---------- search ----------
   const cache = new Map();
   async function search(text, opts){
@@ -128,14 +133,17 @@
       ]);
       const afCode = isCode ? af.filter(r => r.des === des) : [];
       const afName = letters >= 3 ? af.filter(r => words.every(w => r.t.includes(w))).slice(0, 30) : [];
-      const oa = [...oi, ...on].filter(r => noAfac || r.exactOA || r.country !== 'MX' || r.icao);   // Mexican non-ICAO fields: AFAC's
+      // v1.3: OurAirports' copies of AFAC airstrips become the AFAC row (alias: the codes OurAirports has for it)
+      const twin = r => r.country === 'MX' && !r.icao && r.lat != null && af.find(x => x.des === String(r.code).toUpperCase() && near(x, r));
+      const tw = []; oi.forEach(r => { const x = twin(r); if (x) tw.push(Object.assign({}, x, { alias: [r.ident, r.code] })); });
+      const oa = [...oi.filter(r => !twin(r)), ...on].filter(r => noAfac || r.exactOA || r.country !== 'MX' || r.icao);   // Mexican non-ICAO fields: AFAC's
       const rows = [], seen = new Set();
       // the same airport from two sources is listed once; two airports that only share a code (local codes repeat from
       // country to country: SQA is a Mexican field's and Santa Ynez's IATA code) both stay, so keys are per country
       const keys = r => [r.code, r.icao, r.src === 'OurAirports' ? 'OA:' + r.ident : r.ident, r.country === 'US' && /^K[A-Z0-9]{3}$/.test(r.code || '') ? r.code.slice(1) : '',
         r.country === 'US' && /^[A-Z0-9]{3}$/.test(r.code || '') ? 'K' + r.code : ''].filter(Boolean).map(k => (r.country || '') + ':' + k);
-      [...f, ...c, ...afCode, ...afName, ...oa].forEach(r => { if (!r.code || keys(r).some(k => seen.has(k))) return; keys(r).forEach(k => seen.add(k)); rows.push(r); });
-      const exact = r => r.code === T || r.ident === T || r.icao === T || (r.src === 'AFAC' && r.des === des) || (r.exactOA && r.code === T);
+      [...f, ...c, ...tw, ...afCode, ...afName, ...oa].forEach(r => { if (!r.code || keys(r).some(k => seen.has(k))) return; keys(r).forEach(k => seen.add(k)); rows.push(r); });
+      const exact = r => r.code === T || r.ident === T || r.icao === T || (r.src === 'AFAC' && (r.des === des || (r.alias && r.alias.includes(T)))) || (r.exactOA && r.code === T);
       const SRC = { FAA: 0, openAIP: 1, AFAC: 1.5, OurAirports: 2 };
       // how much of an airport: FAA by instrument approach; OurAirports by its type (large, medium, small; heliports,
       // seaplane bases and closed fields last), so Brown Field Municipal (KSDM) comes before private strips called Brown Field
@@ -153,7 +161,8 @@
     const C = fold(code).trim(); if (!C) return null;
     const rows = await search(C);
     const des = C.replace(/^X(?=[A-Z0-9]{3}$)/, '');
-    return rows.find(r => r.code === C || r.icao === C || r.ident === C || (r.src === 'AFAC' && 'X' + des === r.code && /^X/.test(C))) || null;
+    return rows.find(r => r.code === C || r.icao === C || r.ident === C || (r.src === 'AFAC' && 'X' + des === r.code && /^X/.test(C)))
+      || rows.find(r => r.alias && r.alias.includes(C)) || null;
   }
 
   // ---------- the field ----------
@@ -268,5 +277,5 @@
     return { close, refresh: () => { inp.value = opts.get ? (opts.get() || '') : inp.value; xPlace(); } };
   }
 
-  window.GGPAirport = { attach, search, lookup, afac, version: '1.1' };
+  window.GGPAirport = { attach, search, lookup, afac, version: '1.3' };
 })();
