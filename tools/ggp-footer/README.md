@@ -66,6 +66,7 @@ What the blocks do:
   feedback label); SITES gains the two Fly apps.
 - v1.24 (28-Dec-2026): the English | Español switch works when the address ends in `#something` (it did nothing: the browser
   treated the reload as a jump within the page). Found in AFAC Airport Contacts, whose links end in an airport code.
+- v1.25 (30-Dec-2026): Checklist for Flying Outside the USA joins APPS and SITES (no change to the footer itself).
 - The Control Panel maps the footer's colors to its light/dark tokens with one rule in its own CSS
   (`body .ggp-footer { --ggp-amber: var(--amber); … }`).
 

@@ -18,7 +18,7 @@
  */
 (function () {
   'use strict';
-  var NAV_VERSION = 'v1.9 · 21-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
+  var NAV_VERSION = 'v1.10 · 30-Dec-2026';   // v1.1: Cmd-[ / Cmd-] (Ctrl- off a Mac) for previous / next app
   // v1.2 (Wayne, 21-Dec-2026): data-ggp-nav="home" on the <nav> shows only the All Apps button (no arrows, no Cmd-[ / ],
   // no swipe), for pages that aren't apps: the Open Counts page.
   var CP = 'https://geezer-geek-pilot-control-panel.netlify.app/';
@@ -39,6 +39,7 @@
     ['atc-chair-fly-trainer', 'ATC Chair-Fly Trainer'],
     ['days-flight-schedule', "Day's Flight Schedule"],
     ['fuel-to-add', 'How Much Fuel to Add?'],
+    ['checklist-outside-usa', 'Checklist for Flying Outside the USA'],   // 30-Dec-2026 (Control Panel v1.71)
   ];
 
   // v1.3 (21-Dec-2026): apps served under the Control Panel's own address, so iOS keeps the Home Screen app full screen.
@@ -57,7 +58,8 @@
     'clearance-delivery': '/clearance-delivery/',
     'tracking-piston-ga-accidents': '/accident-tracking/',
     'days-flight-schedule': '/flight-schedule/',
-    'calibrating-plan-to-actual': '/calibrating/'
+    'calibrating-plan-to-actual': '/calibrating/',
+    'checklist-outside-usa': '/outside-usa-checklist/'
   };
   var CP_SITE = 'geezer-geek-pilot-control-panel';
   var HOME = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);

@@ -126,6 +126,13 @@
   status = 200
   force = true
 
+# v1.71 (30-Dec-2026). Its offline service worker registers only on the app's own address, never here.
+[[redirects]]
+  from = "/outside-usa-checklist/*"
+  to = "https://checklist-outside-usa.netlify.app/:splat"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/ggp-fullscreen.js"
   [headers.values]

@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = 'v1.24 · 28-Dec-2026'
+VERSION = 'v1.25 · 30-Dec-2026'
 
 CONTROL_PANEL_URL = 'https://geezer-geek-pilot-control-panel.netlify.app/'
 # v1.14: the Control Panel's /reference function serves the Reference Materials Doc as an inline PDF
@@ -61,7 +61,7 @@ SITES = ['geezer-geek-pilot-control-panel', 'weather-history-probability', 'digi
          'atc-chair-fly-trainer', 'days-flight-schedule', 'fuel-to-add', 'clearance-delivery', 'piston-ga-stats',
          'claude-foreflight-primer', 'airfield-kml-builder', 'emergency-airstrips-mexico',
          'tracking-piston-ga-accidents', 'calibrating-plan-to-actual', 'fly-the-route',
-         'fly-the-approach-at-any-airport']   # <name>.netlify.app (v1.16: + tracking-piston-ga-accidents; v1.21: + Calibrating
+         'fly-the-approach-at-any-airport', 'checklist-outside-usa']   # <name>.netlify.app (v1.16: + tracking-piston-ga-accidents; v1.21: + Calibrating
                                               # and the two Fly apps, so the author's "don't count me" mark reaches them too)
 ES = {
     'back': '&larr; Volver a las apps de GeezerGeek Pilot',
@@ -131,6 +131,8 @@ APPS = {
     'fly-the-route': dict(file='site/index.html', label='Fly the Route — thru 3D Airspace'),
     # 12-Dec-2026: new app (Control Panel v1.51, New group). Footer v1.21 adds it to the master (it carried a v1.20 copy).
     'fly-the-approach-at-any-airport': dict(file='site/index.html', label='Fly the Approach — at any Airport', es=True),
+    # 30-Dec-2026: new app, on the Control Panel from v1.71 in Checklists & Reference (English only). Its page is built: tools/build.py there runs this master.
+    'checklist-outside-usa': dict(file='site/index.html', label='Checklist for Flying Outside the USA'),
     'airports-visited': dict(repo='geezer-geek-pilot-control-panel', file='site/airports/index.html', label='Airports Visited',
                              credit_link=False, all_count=False, nav=False, fab=False),   # the page the credit links to
     # v1.4: open-counts page, linked from the Control Panel's "Opened N times" (Wayne, 02-Nov-2026)

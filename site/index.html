@@ -236,6 +236,12 @@
     font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
     color: #1a1205; background: var(--g); border-radius: 999px;
   }
+  /* v1.71: an app still being tested; outlined, so it stays quieter than NEW */
+  .badge-beta {
+    display: inline-block; margin-left: 8px; padding: 1px 7px; vertical-align: 2px; white-space: nowrap;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    color: var(--amber); border: 1px solid var(--amber); border-radius: 999px;
+  }
   .app-preview.preview-wide { width: 100%; max-width: 560px; }
   :root[data-theme="light"] .app-group.g-wx { --g: #2f6fc4; }
   :root[data-theme="light"] .app-group.g-safe { --g: #b8473c; }
@@ -458,7 +464,7 @@
   @media screen and (max-width:560px){ body{ padding-top:20px; } }   /* iPhone status-bar fade grays a title at 12 px */
   /* ==== end §3d ==== */
 </style>
-<!-- GGP-FOOTER-CSS START v1.24 · 28-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-CSS START v1.25 · 30-Dec-2026 · shared footer styles + language core, App Conventions §5b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (function () {
   if (window.ggpCount) return;
@@ -492,7 +498,7 @@
 
 (function () {
   if (window.ggpLang) return;
-  var KEY = 'ggp-lang', I18N = true, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents','calibrating-plan-to-actual','fly-the-route','fly-the-approach-at-any-airport'];
+  var KEY = 'ggp-lang', I18N = true, SITES = ['geezer-geek-pilot-control-panel','weather-history-probability','digital-autopilots-quiz','tec-route-lookup','atc-chair-fly-trainer','days-flight-schedule','fuel-to-add','clearance-delivery','piston-ga-stats','claude-foreflight-primer','airfield-kml-builder','emergency-airstrips-mexico','tracking-piston-ga-accidents','calibrating-plan-to-actual','fly-the-route','fly-the-approach-at-any-airport','checklist-outside-usa'];
   var q = null, saved = null, lang, explicit = false;
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
   try { saved = localStorage.getItem(KEY); } catch (e) {}
@@ -694,7 +700,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       <h1><a class="title-link" href="qr.html" target="_blank" rel="noopener">GeezerGeek Pilot Apps</a></h1>
       <div class="hdr-right">
         <div class="ggp-lang-switch" role="group" aria-label="Language / Idioma"><button type="button" data-ggp-lang="en" lang="en">English</button><button type="button" data-ggp-lang="es" lang="es">Español</button></div>
-        <span class="ver mono">v1.70</span>
+        <span class="ver mono">v1.71</span>
       </div>
     </div>
     <div class="intro">
@@ -1174,8 +1180,9 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       <section class="app-group g-ref" aria-labelledby="grp-ref">
         <h2 class="group-label" data-es="Listas de verificación y referencia" id="grp-ref">Checklists &amp; Reference</h2>
         <div class="app-row row-3">   <!-- v1.55: third card, Build your own Maintenance Tracker -->
-          <a class="app-cell is-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeC85xp_2sJYuEMtDPEHGM1Ufx0AhK6ar_kD09e34FjV92WuQ/viewform?usp=header" target="_blank" rel="noopener" data-es-aria-label="Abrir la lista ¿Vas a volar tu propio avión a México? (formulario de Google, en inglés; se abre en otra ventana)" aria-label="Open Flying Yourself to Mexico? checklist (Google Form, opens in a new window)">
-            <h3 class="app-name" data-es="¿Vas a volar tu propio avión a México?<span class=&quot;en-only&quot;>solo en inglés</span>">Flying Yourself to Mexico?</h3>
+          <!-- v1.71: replaces the Google Form card (Wayne); beta badge until he drops it -->
+          <a class="app-cell" href="https://checklist-outside-usa.netlify.app/" data-es-aria-label="Abrir Checklist for Flying Outside the USA (en prueba, en inglés)" aria-label="Open Checklist for Flying Outside the USA (beta test)">
+            <h3 class="app-name" data-es="Checklist for Flying Outside the USA<span class=&quot;badge-beta&quot;>EN PRUEBA</span><span class=&quot;en-only&quot;>solo en inglés</span>">Checklist for Flying Outside the USA<span class="badge-beta">BETA TEST</span></h3>
             <svg class="app-preview" viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="Checklist: eAPIS filed and entry permit checked, pesos onboard not yet checked; KSBA to MMLT across the border">
               <rect width="200" height="56" fill="#1b222c"/>
               <rect x="8" y="6" width="10" height="10" rx="2" fill="#10141a" stroke="#3fa7a0"/>
@@ -1195,8 +1202,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
               <text x="112" y="14" font-family="monospace" font-size="7.5" fill="#8b93a1" text-anchor="middle">KSBA</text>
               <text x="188" y="14" font-family="monospace" font-size="7.5" fill="#8b93a1" text-anchor="middle">MMLT</text>
             </svg>
-            <p class="app-desc" data-es="Una lista de verificación para cruzar la frontera en tu propio avión &mdash; suscripciones y permisos, eAPIS y planes de vuelo, qué va en la carpeta y qué llevar a bordo. Haz una copia y adáptala a tu viaje.">A checklist for flying your own plane across the border &mdash; subscriptions and permits, eAPIS and flight-plan filings, what goes in the binder, and what to have onboard. Make a copy and customize it for your trip.</p>
-            <span class="link-tag" data-es="Abre formulario de Google &#8599;">Opens Google Form &#8599;</span>
+            <p class="app-desc" data-es="Una lista de verificación para volar tu propio avión a México o Canadá y de regreso. Indica tu viaje y ve solo lo que aplica &mdash; permisos, eAPIS, planes de vuelo, tu carpeta y qué llevar a bordo &mdash; con fechas de vencimiento, un PDF para la carpeta y sincronización entre tus dispositivos.">A checklist for flying your own plane to Mexico or Canada and back. Set up your trip and see only what applies &mdash; permits, eAPIS, flight plans, your binder, and what to have onboard &mdash; with expiration dates, a PDF for the paper binder, and sync across your devices.</p>
           </a>
             <!-- v1.23: /reference = the Doc as an inline PDF (print layout, light pages); netlify/functions/reference.mjs -->
             <a class="app-cell is-link" href="/reference" target="_blank" rel="noopener" data-es-aria-label="Abrir Material de referencia de GeezerGeek Coach (PDF del documento de Google, en inglés; se abre en otra ventana)" aria-label="Open GeezerGeek Coach Reference Materials (PDF of the Google Doc, opens in a new window)">
@@ -1246,7 +1252,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
 
     <p class="disclaimer" data-es="Aviso: no soy instructor de tierra ni instructor de vuelo. Toda la información es de carácter general y debe verificarse con un instructor de vuelo certificado y con tu propia investigación.">Disclaimer: I am neither a ground instructor nor a flight instructor. All information is for general background and should be verified with a certified flight instructor and your own research.</p>
 
-    <!-- GGP-FOOTER START v1.24 · 28-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
+    <!-- GGP-FOOTER START v1.25 · 30-Dec-2026 · shared footer, App Conventions §5a · master: Control Panel repo tools/ggp-footer -->
 <footer class="ggp-footer" data-ggp-app="GeezerGeek Pilot Apps">
   <div class="ggp-credit">Wayne McClelland (<a href="https://geezer-geek-pilot-control-panel.netlify.app/airports/" target="_blank" rel="noopener" data-es="aeropuertos visitados">airports visited</a>), <a href="https://youtube.com/@GeezerGeekPilot" target="_blank" rel="noopener">GeezerGeek Pilot</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/reference" target="_blank" rel="noopener" data-es="Material de referencia">Reference Materials</a>, <a href="https://geezer-geek-pilot-control-panel.netlify.app/data-sources/" target="_blank" rel="noopener" data-es="Fuentes de datos">Data sources</a></div>
   <div class="ggp-count" id="ggpCount" data-base="300" data-href="stats/"></div>
@@ -1398,6 +1404,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
       'https://tracking-piston-ga-accidents.netlify.app/': '/accident-tracking/',
       'https://days-flight-schedule.netlify.app/': '/flight-schedule/',
       'https://calibrating-plan-to-actual.netlify.app/': '/calibrating/',
+      'https://checklist-outside-usa.netlify.app/': '/outside-usa-checklist/',
     };
 
     document.querySelectorAll('a.app-cell').forEach((a) => {
@@ -1416,7 +1423,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
         const h = c.querySelector('.app-name');
         if (!h) return;
         const t = h.cloneNode(true);
-        t.querySelectorAll('.badge-new, .en-only').forEach((x) => x.remove());
+        t.querySelectorAll('.badge-new, .badge-beta, .en-only').forEach((x) => x.remove());
         items.push({ name: t.textContent.trim(), i: cells.push(c) - 1 });
       });
       if (items.length) groups.push({ label: lab ? lab.textContent.trim() : '', items });
@@ -1510,7 +1517,7 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
     window.addEventListener('pageshow', close);
   })();
 </script>
-<!-- GGP-FOOTER-JS START v1.24 · 28-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
+<!-- GGP-FOOTER-JS START v1.25 · 30-Dec-2026 · shared footer script, App Conventions §6a/§6b · master: Control Panel repo tools/ggp-footer -->
 <script>
 (() => {
   if (window.__ggpFooter) return;
@@ -1787,3 +1794,4 @@ html body{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(
 <!-- v1.33 (23-Nov-2026): Planning Emergency Airstrips in Mexico moves into New, above Mexican Airstrips, with an animated card (tools/new-card/emergency-airstrips-animated.py) until 22-Jan-2027, then back to Time, Route & Fuel Planning; each New card carries its own expiry date and home group (Wayne). -->
 <!-- v1.32 (23-Nov-2026): Planning Emergency Airstrips in Mexico card added to the planning group, renamed "Time, Route & Fuel Planning" (Wayne); og-image.png re-rendered (?v=4, eleven apps). -->
 <!-- v1.25 (14-Nov-2026): Airfield KML Builder card added to Time & Fuel Planning (Wayne's choice, in place of the New group). -->
+<!-- v1.71 (30-Dec-2026): Checklist for Flying Outside the USA (its own app) replaces the Google Form card in Checklists & Reference: solid app card with a BETA TEST badge, same graphic (Wayne); added to every app list (App Conventions §1a). -->

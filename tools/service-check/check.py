@@ -42,6 +42,7 @@ APPS = {   # Tally key -> live site
     'fuel-to-add': 'https://fuel-to-add.netlify.app/',
     'fly-the-route': 'https://fly-the-route.netlify.app/',   # 10-Dec-2026
     'fly-the-approach-at-any-airport': 'https://fly-the-approach-at-any-airport.netlify.app/',   # 12-Dec-2026
+    'checklist-outside-usa': 'https://checklist-outside-usa.netlify.app/',   # 30-Dec-2026
 }
 COUNTERS = list(APPS) + ['ggp-all']   # ggp-all: shared counter, its visitor = unique visitors across all apps
 # 25-Nov-2026 (footer v1.15): ggp-es = page opens in Spanish across the apps (visitor = Spanish users);
